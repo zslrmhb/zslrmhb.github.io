@@ -42,6 +42,12 @@ function rehypeCustomComponents() {
 					node.properties.className.push('in-page-reference');
 			}
 
+			// A list of links reads better without bullets
+			if (node?.type === 'element' && node.tagName === 'ul' && isLinkList(node)) {
+				node.properties ??= {};
+				node.properties.className = [...(node.properties.className ?? []), 'links'];
+			}
+
 			// Check h tags, and pass some extra parameters to the custom components.
 			if (node?.type === 'element' && hTags.includes(node?.tagName)) {
 				const text = getTextContent(node);
@@ -55,6 +61,25 @@ function rehypeCustomComponents() {
 			}
 		});
 	};
+}
+
+/** Every item is a link, with at most a remark (a quote) or a list under it. */
+function isLinkList(list) {
+	const solid = (node) =>
+		node.children.filter((child) => child.type !== 'text' || child.value.trim());
+	const items = solid(list);
+	return (
+		items.length > 0 &&
+		items.every((item) => {
+			const [first, ...rest] = solid(item).flatMap((child) =>
+				child.tagName === 'p' ? solid(child) : [child]
+			);
+			return (
+				first?.tagName === 'a' &&
+				rest.every((child) => ['blockquote', 'ul', 'ol'].includes(child.tagName))
+			);
+		})
+	);
 }
 
 function getTextContent(node) {

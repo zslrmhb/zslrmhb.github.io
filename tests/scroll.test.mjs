@@ -1,0 +1,105 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import test from 'node:test';
+import { readingLine } from '../src/lib/blog/toc.ts';
+import { groupSeasons, layRows, seasonMenu } from '../src/lib/scroll/album.ts';
+import { endOf, formatMonth, formatSpan, seasonOf, yearOf } from '../src/lib/scroll/dates.ts';
+import { DOODLES, figure } from '../src/lib/scroll/doodles.ts';
+import { SEASONS, WORDS } from '../src/lib/scroll/words.ts';
+
+const photo = (id, date) => ({ id, alt: '', date, ratio: 1.5, trimmed: false, post: '' });
+const many = (count, date) => Array.from({ length: count }, (_, i) => photo(`${date}-${i}`, date));
+
+test('writes dates the way the scroll shows them', () => {
+	assert.equal(formatSpan('Feb 2024 - March 2024'), 'Feb – Mar 2024');
+	assert.equal(formatSpan('Dec 2022 - Jan 2023'), 'Dec 2022 – Jan 2023');
+	assert.equal(formatSpan('April 2023'), 'Apr 2023');
+	assert.equal(formatSpan('Sep 2024 - Present'), 'Sep 2024 – Present');
+	assert.equal(formatMonth('2026-12-14'), 'Dec 2026');
+	assert.equal(yearOf('Jan 2023 - Apr 2024'), '2024');
+});
+
+test('orders by the end of a span, with something still going on first', () => {
+	const spans = ['Nov 2020 - March 2024', 'June 2026 - Aug 2026', 'Jan 2025 - Present'];
+	assert.deepEqual(
+		spans.sort((a, b) => endOf(b) - endOf(a)),
+		['Jan 2025 - Present', 'June 2026 - Aug 2026', 'Nov 2020 - March 2024']
+	);
+});
+
+test('keeps a winter together across the new year', () => {
+	assert.equal(seasonOf('2025-12-31'), '2025-winter');
+	assert.equal(seasonOf('2026-02-28'), '2025-winter');
+	assert.equal(seasonOf('2026-03-01'), '2026-spring');
+	assert.equal(seasonOf('2026-11-30'), '2026-autumn');
+	const [winter] = groupSeasons([photo('b', '2026-01-02'), photo('a', '2025-12-30')]);
+	assert.equal(winter.label, 'Winter 2025–26');
+});
+
+test('a new season never changes the names of the ones before it', () => {
+	const before = groupSeasons([photo('b', '2025-10-01'), photo('a', '2024-10-01')]);
+	const after = groupSeasons([
+		photo('c', '2026-10-01'),
+		photo('b', '2025-10-01'),
+		photo('a', '2024-10-01')
+	]);
+	assert.deepEqual(
+		after.slice(1).map((season) => season.name.text),
+		before.map((season) => season.name.text)
+	);
+	assert.equal(new Set(after.map((season) => season.name.text)).size, 3);
+});
+
+test('shortens the season menu once there are many years', () => {
+	const photos = [2026, 2025, 2024, 2023].flatMap((year) =>
+		['10', '07', '04'].map((month) => photo(`${year}${month}`, `${year}-${month}-01`))
+	);
+	const menu = seasonMenu(groupSeasons(photos));
+	assert.equal(menu.length, 8);
+	assert.deepEqual(
+		menu.slice(-2).map((item) => item.label),
+		['2024', '2023']
+	);
+});
+
+test('lays out every photo, folds long seasons and leaves none alone on the last row', () => {
+	const place = { index: 0, seasons: 4, narrow: false, open: false };
+	for (let count = 2; count <= 24; count++) {
+		const { rows, hidden } = layRows(many(count, '2026-10-01'), place);
+		assert.equal(hidden, 0);
+		assert.equal(rows.flatMap((row) => row.photos).length, count);
+		if (rows.length > 1) assert.ok(rows.at(-1).photos.length > 1 || rows.at(-2).photos.length > 2);
+	}
+	assert.equal(layRows(many(60, '2026-10-01'), place).hidden, 36);
+	assert.equal(layRows(many(60, '2026-10-01'), { ...place, open: true }).hidden, 0);
+	assert.equal(layRows(many(9, '2020-10-01'), { ...place, index: 12, seasons: 20 }).hidden, 6);
+});
+
+test('a title without a drawing always makes the same one, on the line', () => {
+	const drawing = figure('Something new');
+	assert.deepEqual(drawing, figure('Something new'));
+	assert.notDeepEqual(drawing, figure('Something else'));
+	for (const doodle of [drawing, ...Object.values(DOODLES)]) {
+		assert.deepEqual(doodle.line.slice(0, 2), [0, 0]);
+		assert.deepEqual(doodle.line.slice(-2), [100, 0]);
+	}
+});
+
+test('the pen font has every character of the classical lines', async () => {
+	const characters = new Set((await readFile('static/scroll/font/characters.txt', 'utf8')).trim());
+	const sayings = [
+		...Object.values(WORDS),
+		...Object.values(SEASONS)
+			.flat()
+			.flatMap(({ name, verse }) => [name, verse])
+	];
+	const missing = sayings.flatMap(({ text }) => [...text]).filter((c) => !characters.has(c));
+	assert.deepEqual(missing, []);
+});
+
+test('the reading line waits near the top and reaches the bottom with the page', () => {
+	assert.equal(readingLine(800, 0, 4000), 192);
+	assert.equal(readingLine(800, 4000, 4000), 800);
+	assert.ok(readingLine(800, 3800, 4000) > 192);
+	assert.equal(readingLine(800, 0, 0), 192);
+});

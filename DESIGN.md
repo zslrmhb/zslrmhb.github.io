@@ -1,31 +1,29 @@
 ---
-name: A Living World
-description: Hongbin Miao’s portfolio, notes, and photographs, arranged on a continuous field of paper or ink.
+name: One stroke
+description: Hongbin Miao’s portfolio, notes, and photographs, on one handscroll drawn with a single line.
 colors:
   paper: 'var(--paper)'
   ink: 'var(--ink)'
   muted: 'var(--muted)'
   rule: 'var(--line)'
-  accent: 'var(--accent)'
 typography:
-  display:
-    fontFamily: 'Iowan Old Style, Baskerville, Palatino Linotype, Georgia, Times New Roman, serif'
-    fontSize: 'clamp(48px, 8vw, 96px)'
-  section:
-    fontSize: 'clamp(36px, 5vw, 64px)'
+  hand:
+    fontFamily: 'Waiting for the Sunrise, Long Cang, cursive'
+    fontSize: '21px'
+  pen:
+    fontFamily: 'Scroll Pen, Kaiti TC, Kaiti SC, KaiTi, serif'
   body:
-    fontFamily: '-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif'
+    fontFamily: 'Spectral, Songti SC, serif'
     fontSize: '17px'
-  supporting:
-    fontSize: '16px'
-  caption:
-    fontSize: '12px'
 ---
 
-The interface sits on a warm paper white by day and a charcoal with a hint of green at night. Day uses #faf9f6 / #242421 / #5c5b54 for ground, text, and secondary text; night uses #1b1e1d / #ecebe4 / #b5bbb5. Photographs keep their original colours in both themes. On desktop, content occupies roughly two thirds of the viewport; on smaller screens it expands with clear side gutters.
+Point, line, plane. A boat is the point, its wake is the line, and the line closes into a skylight, which is the plane. The empty paper between things is part of the design: a gap is as important as what stands beside it. The ground is paper (#f7f7f4) and the drawing is ink (#28323a). The photographs bring all the other colour.
 
-- **Home:** Ocean opens the site, with text on the left and the photograph on the right on wide screens. A point extends into the single opening rule. Type and the photograph form as the visitor scrolls, then colour samples land on the photograph. The cover links into the same frame in Photography; the author’s portrait sits with the personal introduction, beside the experience and education record. Experience, education, and projects show titles and details together with spacing and aligned rows. Notes and Photography stay accessible from the three-item navigation.
-- **Photography:** Display the full archive on one continuous page, newest first. On wide screens an opening pair leads into a tighter grid, and mobile displays two photographs per row. Year links jump to the first photograph of that year within the same sequence. Keep the original aspect ratios, brief date captions, and one rule above the archive. Visual echoes remains an optional way to follow local colour, whole palettes, or contours from a photograph.
-- **Notes:** An editorial list prioritizes titles and their existing descriptions. Each article opens with a title, summary, date, and return link. Keep prose centered, make room for figures, and keep the contents behind an inline disclosure.
-- **Motion:** Use scroll position for the reversible point-to-line-to-plane opening only. The opening releases into normal browsing on the same scroll axis. Notes and the photo viewer display content immediately and restore the original list position on return. Show the formed cover immediately with reduced motion.
-- **Controls:** Use text or a simple icon for small actions, with an underline or weight for the current choice. Keep keyboard focus visible. Pair image selection with a named keyboard control. Keep full photographs and original links available in the static page.
+- **Handscroll:** Scrolling down moves the paper sideways while the pen runs ahead. Projects, jobs, schools and notes hang under the line, and each project is a small drawing the line makes on its way past. Pressing the water moves the boat. At the end the skylight opens and the reader goes through it into the album. This is the one large interactive moment; everything after it scrolls normally.
+- **Photographs:** Every photograph keeps the outline and colours it was taken with. Do not crop one into a fan, a circle or any other shape. The pen draws a photograph first and carries its horizon past the edges, so it belongs to the line. Choose photographs that fit the part they stand beside. The animals, trees and clouds that step out of photographs are cut from the author’s own pictures; the kayaker is the only person treated this way.
+- **Album:** Photographs are grouped by season, newest first, on one line that winds down the page. Long seasons fold, and older ones show fewer rows until opened. Visual echoes remains an optional way to follow a colour, a palette or contours from a photograph.
+- **Notes:** One column of text. The contents list floats to the left as short pen marks and opens into numbered headings; on small screens it is one folding line above the text.
+- **Chinese:** Classical lines set vertically, with an English line on hover or tap. They are evocative, never word-for-word labels. Check every line against its source. The author’s name is 缪鸿彬.
+- **Growth:** Nothing is placed by hand for one entry. Lists, seasons, menus and drawings follow the data, so adding a note, a job or a photograph needs no design work.
+- **Motion:** The pen writes at an even, unhurried pace. With reduced motion everything is already drawn and the skylight opens at once. Without JavaScript the paper can be pushed sideways and every photograph is visible.
+- **Controls:** Words, not boxes. The current choice is underlined. Keep keyboard focus visible, and bring whatever has focus into view on the scroll. Sheets close with Escape and return focus to where it was.

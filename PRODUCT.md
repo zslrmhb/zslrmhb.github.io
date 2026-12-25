@@ -20,19 +20,19 @@ The site presents a personal point of view through work, notes, and photography.
 
 ## Operating Context
 
-Visitors browse the public site to review professional work, read notes and resources, or explore the photography archive. The photo archive supports continuous chronological browsing and an image viewer with keyboard and touch navigation.
+Visitors browse the public site to review professional work, read notes and resources, or explore the photography archive. The photo archive is browsed season by season, with an image viewer that has keyboard and touch navigation.
 
 ## Capabilities and Constraints
 
 - Keep factual content, links, and features unchanged during the redesign.
 - The personal introduction and section labels may be rewritten. Ask for approval before changing other copy.
-- The site includes project, experience, and education information; a Markdown-based notes archive; and a continuous photography archive with an image viewer.
-- GitHub and LinkedIn links and the light/dark theme toggle are existing features.
+- The site includes project, experience, and education information; a Markdown-based notes archive; and a photography archive by season with an image viewer.
+- GitHub and LinkedIn links are existing features. The site has one paper-coloured theme; the light/dark toggle was removed with the handscroll design.
 - The project uses SvelteKit and prerenders routes for static hosting.
 
 ## Brand Commitments
 
-The site belongs to Hongbin Miao (缪鸿彬). A Living World uses the author’s photographs, original writing, and work as three paths through the same site. The approved photography experience lets visitors follow a colour into another frame and return to their original photo, selected area, and position. Use restrained typography, generous white space, and white or ink-green grounds. Photographs resolve to their original appearance. Work, Notes, and Photography remain directly accessible.
+The site belongs to Hongbin Miao (缪鸿彬). One stroke arranges the author’s photographs, original writing, and work along a single drawn line, as described in `DESIGN.md`. Restraint and empty space matter more than effects. Photographs keep their own outline and colours. Visual echoes lets visitors follow a colour into another frame and return to their original photo, selected area, and position. Work, Notes, and Photography remain directly accessible.
 
 ## Evidence on Hand
 

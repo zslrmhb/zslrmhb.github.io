@@ -15,7 +15,8 @@ export const PROJECTS = {
 				}
 			],
 			image: '',
-			video: ''
+			video: '/scroll/clips/three-body-problem.mp4',
+			pen: 'orbit'
 		},
 		{
 			title: 'Kunomenon',
@@ -32,7 +33,8 @@ export const PROJECTS = {
 				}
 			],
 			image: '',
-			video: ''
+			video: '/scroll/clips/kunomenon.mp4',
+			pen: 'screen'
 		},
 		{
 			title: 'TR Computer Vision',
@@ -49,7 +51,8 @@ export const PROJECTS = {
 				}
 			],
 			image: '',
-			video: ''
+			video: '/scroll/clips/tr-cv.mp4',
+			pen: 'eye'
 		},
 		{
 			title: 'Omniverse Virtual Assistant',
@@ -66,7 +69,8 @@ export const PROJECTS = {
 				}
 			],
 			image: '',
-			video: ''
+			video: '/scroll/clips/omniverse-virtual-assistant.mp4',
+			pen: 'voice'
 		},
 		{
 			title: 'i-Note-it',
@@ -83,7 +87,8 @@ export const PROJECTS = {
 				}
 			],
 			image: '',
-			video: ''
+			video: '/scroll/clips/i-note-it.mp4',
+			pen: 'page'
 		},
 
 		{
@@ -101,7 +106,8 @@ export const PROJECTS = {
 				}
 			],
 			image: '',
-			video: ''
+			video: '/scroll/clips/kun-classifier.mp4',
+			pen: 'rooster'
 		}
 	]
 };

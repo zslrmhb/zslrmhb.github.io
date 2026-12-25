@@ -1,0 +1,247 @@
+/* The line comes out of the skylight and winds down past every season */
+.album {
+	position: relative;
+	z-index: 1;
+}
+.album-part {
+	position: relative;
+}
+.album .intro {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: 20px 8vw;
+	padding: 4svh max(9vw, 44px) 12svh;
+}
+.photography-page .album .intro {
+	padding-top: max(17svh, 128px);
+}
+.album .intro > p {
+	font: 400 21px/1.4 var(--hand);
+}
+.album .intro > nav {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 24px;
+}
+.album .title .saying {
+	--size: 64px;
+}
+
+.margin-line {
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+	fill: none;
+	stroke: var(--ink);
+	stroke-width: 1.35;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	pointer-events: none;
+}
+.margin-line .extra {
+	stroke-width: 1.15;
+	stroke-dasharray: 420;
+	stroke-dashoffset: 420;
+	transition: stroke-dashoffset 1.6s ease-out;
+}
+.margin-line.on .extra {
+	stroke-dashoffset: 0;
+}
+.margin-line .dots {
+	fill: var(--ink);
+	stroke: none;
+	opacity: 0;
+	transition: opacity 0.8s 1s;
+}
+.margin-line.on .dots {
+	opacity: 1;
+}
+
+/* A season: its name and verse above the line, its photographs below */
+.season-name {
+	--above: max(32svh, 276px);
+	display: flex;
+	align-items: flex-end;
+	gap: 14px;
+	height: var(--above);
+	margin: 0 max(9vw, 34px);
+	padding-bottom: 20px;
+	font: 400 21px/1.1 var(--hand);
+}
+.season.back > .season-name {
+	flex-direction: row-reverse;
+}
+.season-name .saying {
+	--size: 70px;
+}
+.season-name .saying > button {
+	padding-bottom: 0;
+	letter-spacing: 0;
+}
+.season-name .saying > button::after {
+	margin-block-start: 0;
+}
+.album .verse {
+	position: absolute;
+	z-index: 3;
+}
+.season > .verse {
+	right: max(12vw, 40px);
+	top: calc(max(32svh, 276px) - 20px);
+	transform: translateY(-100%);
+}
+.season.back > .verse {
+	left: max(12vw, 40px);
+	right: auto;
+}
+/* Here the English sits under the line, below the words it belongs to */
+.season .meaning {
+	left: 0;
+	top: calc(100% + 32px);
+	max-width: min(620px, 82vw);
+}
+.season .meaning i {
+	display: inline;
+	margin-left: 0.7em;
+}
+.season > .verse .meaning,
+.season.back > .season-name .meaning {
+	left: auto;
+	right: 0;
+	text-align: right;
+}
+.season.back > .verse .meaning {
+	left: 0;
+	right: auto;
+	text-align: left;
+}
+
+.album .rows {
+	display: grid;
+	gap: 8.5svh;
+	padding: 8svh max(9vw, 34px) 3svh;
+}
+.photo-row {
+	display: flex;
+	gap: 6vw;
+}
+.photo-row:nth-child(3n + 1) {
+	justify-content: flex-start;
+}
+.photo-row:nth-child(3n + 2) {
+	justify-content: flex-end;
+}
+.photo-row:nth-child(3n) {
+	justify-content: center;
+}
+.photo-row > :nth-child(2) {
+	margin-top: 7svh;
+}
+.photo-row > :nth-child(3) {
+	margin-top: -3svh;
+}
+.photo-row:nth-child(even) > :nth-child(2) {
+	margin-top: -5svh;
+}
+.print {
+	position: relative;
+	display: block;
+	flex: 0 1 calc(var(--ratio) * var(--height));
+	align-self: center;
+	min-width: 0;
+	aspect-ratio: var(--ratio);
+}
+.print img {
+	--reveal: 0%;
+	position: relative;
+	width: 100%;
+	height: 100%;
+	mask: radial-gradient(
+		farthest-corner at 50% 54%,
+		#000 calc(var(--reveal) - 40%),
+		transparent var(--reveal)
+	);
+	transition: --reveal 2.4s cubic-bezier(0.3, 0.3, 0.5, 1) 0.7s;
+}
+.print.seen img {
+	--reveal: 145%;
+}
+.print .beyond {
+	stroke-width: 1.35px;
+}
+.print:focus-visible {
+	outline-width: 2px;
+	outline-offset: 8px;
+}
+.album .more {
+	margin: 0 auto;
+	padding: 0 8px;
+}
+
+/* The boat again, far away */
+.shore {
+	height: 100svh;
+	min-height: 560px;
+}
+.shore > .verse {
+	left: max(9vw, 40px);
+	top: 14svh;
+}
+.far-boat {
+	position: absolute;
+	display: block;
+	width: clamp(84px, 9vw, 120px);
+}
+.far-boat img {
+	animation: bob 6s ease-in-out infinite;
+}
+@keyframes bob {
+	50% {
+		transform: translateY(2px) rotate(0.6deg);
+	}
+}
+.shore .moon {
+	position: absolute;
+	right: 16vw;
+	top: 20svh;
+	width: clamp(76px, 9vw, 124px);
+	border-radius: 50%;
+}
+.shore .moon img {
+	filter: brightness(1.75) saturate(0.6);
+	opacity: 0.62;
+}
+.shore footer {
+	position: absolute;
+	left: max(9vw, 34px);
+	right: max(9vw, 34px);
+	top: calc(56% + 44px);
+}
+.shore footer nav {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 34px;
+}
+
+@media (max-width: 700px) {
+	.album .rows {
+		gap: 9svh;
+		padding-top: 7svh;
+	}
+	.photo-row {
+		gap: 7vw;
+	}
+	.season-name .saying {
+		--size: 58px;
+	}
+	.season > .verse {
+		--size: 26px;
+	}
+	.shore .meaning {
+		max-width: 160px;
+	}
+}

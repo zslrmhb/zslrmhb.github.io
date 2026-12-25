@@ -1,0 +1,349 @@
+/* A note: one column to read, its contents at the left */
+.note {
+	--column: 38rem;
+	max-width: calc(var(--column) + 2 * var(--side));
+	margin: auto;
+	padding: max(11svh, 72px) var(--side) 12svh;
+}
+.note > h1 {
+	margin-bottom: 10px;
+	font: 400 40px/1.15 var(--hand);
+}
+.note > p {
+	max-width: 46ch;
+}
+.note > .date {
+	opacity: 0.8;
+}
+.note > .close {
+	position: absolute;
+}
+
+.note-body {
+	margin-top: 44px;
+	overflow-wrap: break-word;
+}
+.note-body > * {
+	margin-bottom: 20px;
+}
+.note-body :is(h1, h2) {
+	margin: 56px 0 14px;
+	font: 400 30px/1.25 var(--hand);
+}
+.note-body h3 {
+	margin: 36px 0 12px;
+	font: 400 23px/1.25 var(--hand);
+}
+.note-body :is(h1, h2) + :is(h2, h3) {
+	margin-top: 18px;
+}
+.note-body :is(h4, h5, h6) {
+	margin: 28px 0 8px;
+	font: 400 20px/1.3 var(--hand);
+}
+.note-body > :first-child {
+	margin-top: 0;
+}
+.note-body :is(h1, h2, h3, h4, h5, h6),
+.note-body .references li {
+	scroll-margin-top: min(110px, 16vh);
+}
+.note-body hr {
+	width: 100%;
+	height: 1.3px;
+	margin: 44px 0;
+	border: 0;
+	background: var(--ink);
+}
+.note-body li {
+	margin-bottom: 9px;
+}
+.note-body :is(ul:not(.links), ol:not(.references)) > li {
+	position: relative;
+	padding-left: 24px;
+}
+.note-body ul:not(.links) > li::before {
+	content: '';
+	position: absolute;
+	left: 3px;
+	top: 0.68em;
+	width: 5px;
+	height: 5px;
+	border-radius: 50%;
+	background: var(--ink);
+}
+.note-body ol {
+	counter-reset: item;
+}
+.note-body ol > li {
+	counter-increment: item;
+}
+.note-body ol:not(.references) > li::before {
+	content: counter(item);
+	position: absolute;
+	left: 0;
+	font: 400 20px/1.35 var(--hand);
+}
+.note-body li > :is(ul, ol) {
+	margin-top: 9px;
+}
+/* A list of links, each with a word about it in the hand of the margins */
+.note-body .links > li {
+	margin-bottom: 18px;
+}
+.note-body .links a {
+	text-decoration-color: rgb(40 50 58 / 0.38);
+}
+.note-body .links a:hover {
+	text-decoration-color: currentColor;
+}
+.note-body blockquote {
+	max-width: 68ch;
+	margin: 0 0 20px;
+	font: 400 20px/1.4 var(--hand);
+	opacity: 0.88;
+}
+.note-body > blockquote {
+	padding-left: 24px;
+}
+.note-body li blockquote {
+	margin: 2px 0 0;
+}
+.note-body .citation {
+	padding: 0.4em 0.15em;
+	font-size: 0.76em;
+	line-height: 1;
+	vertical-align: 0.35em;
+	text-decoration: none;
+}
+.note-body .references li {
+	display: flex;
+	gap: 14px;
+	margin-bottom: 10px;
+}
+.note-body .references li::before {
+	content: '[' counter(item) ']';
+	font-size: 0.86em;
+	line-height: 1.86;
+}
+.note-body :is(pre, table) {
+	display: block;
+	overflow-x: auto;
+}
+.note-body pre {
+	padding: 6px 0 6px 24px;
+	font:
+		14px/1.7 ui-monospace,
+		Menlo,
+		monospace;
+	white-space: pre;
+}
+.note-body :not(pre) > code {
+	font:
+		0.84em ui-monospace,
+		Menlo,
+		monospace;
+}
+.note-body table {
+	border-collapse: collapse;
+}
+.note-body :is(th, td) {
+	padding: 9px 22px 9px 0;
+	font-weight: inherit;
+	text-align: left;
+	vertical-align: top;
+}
+.note-body th {
+	font: 400 20px/1.3 var(--hand);
+}
+.note-body tr {
+	border-bottom: 1px solid var(--line);
+}
+.note-body .formula {
+	margin: 28px 0;
+	overflow-x: auto;
+	text-align: center;
+}
+
+/* Contents. Small screens: one line that unfolds, above the text */
+.toc {
+	margin-top: 34px;
+	font: 400 20px/1.3 var(--hand);
+}
+.toc :where(.marks, nav) {
+	display: none;
+}
+.toc em {
+	font-style: normal;
+}
+.toc a {
+	display: grid;
+	grid-template-columns: 26px 1fr;
+	gap: 8px;
+	padding: 6px 0;
+	text-decoration: none;
+	opacity: 0.78;
+}
+.toc .sub a {
+	padding-left: 22px;
+}
+.toc .terminal a {
+	grid-template-columns: 1fr;
+}
+.toc a span {
+	opacity: 0.86;
+}
+.toc a:is(:hover, [aria-current]) {
+	opacity: 1;
+}
+.toc a:is(:hover, [aria-current]) em {
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.26em;
+}
+.toc a[aria-current] em {
+	text-decoration-thickness: 1.3px;
+}
+.toc summary {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 22px;
+	min-height: 44px;
+	border-bottom: 1.3px solid;
+	white-space: nowrap;
+	list-style: none;
+	cursor: pointer;
+}
+.toc summary::-webkit-details-marker {
+	display: none;
+}
+.toc summary span {
+	flex: 0 1 auto;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	opacity: 0.78;
+}
+.toc details ol {
+	padding: 10px 0 4px;
+}
+.toc details a {
+	min-height: 44px;
+	padding: 9px 0;
+}
+
+/* Wide screens: floating marks. The dot keeps your place; reach for the marks, or tap them, and they become the list */
+@media (min-width: 1040px) {
+	.toc {
+		--width: min(14rem, calc(50vw - var(--column) / 2 - 4.4rem));
+		position: fixed;
+		left: calc(50% - var(--column) / 2 - 3rem - var(--width));
+		top: 50dvh;
+		z-index: 3;
+		width: var(--width);
+		margin: 0;
+		translate: 0 -50%;
+	}
+	.note > .close {
+		position: fixed;
+	}
+	.toc details {
+		display: none;
+	}
+	.toc .marks {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		gap: min(9px, calc((100dvh - 200px) / var(--count) - 4px));
+		width: 52px;
+		min-height: 44px;
+		padding: 8px 0;
+		transition: opacity 0.25s;
+	}
+	.toc i {
+		display: block;
+		flex: none;
+		width: 30px;
+		height: 4px;
+		opacity: 0.62;
+		scale: var(--length, 0.6) 1;
+		transform-origin: 0 50%;
+		transition:
+			scale 0.3s,
+			opacity 0.3s;
+		animation: mark 0.6s calc(0.5s + var(--turn) * 45ms) backwards;
+	}
+	.toc i.sub {
+		--length: 0.4;
+	}
+	.toc i.on {
+		--length: 0.95;
+		opacity: 1;
+	}
+	.toc i svg {
+		display: block;
+		width: 100%;
+		height: 100%;
+		overflow: visible;
+		fill: none;
+		stroke: var(--ink);
+		stroke-width: 1.2px;
+		stroke-linecap: round;
+	}
+	.toc i.on svg {
+		stroke-width: 1.8px;
+	}
+	.toc i path {
+		vector-effect: non-scaling-stroke;
+	}
+	.toc b {
+		position: absolute;
+		left: 36px;
+		top: -3.5px;
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
+		background: var(--ink);
+		transition: translate 0.5s cubic-bezier(0.3, 0.1, 0.3, 1);
+		animation: mark 0.4s 1.1s backwards;
+	}
+	.toc nav {
+		position: absolute;
+		left: 0;
+		top: 50%;
+		display: block;
+		width: 100%;
+		max-height: calc(100dvh - 4rem);
+		padding: 4px;
+		overflow-y: auto;
+		scrollbar-width: thin;
+		opacity: 0;
+		visibility: hidden;
+		translate: 0 -50%;
+		transition:
+			opacity 0.25s,
+			visibility 0.25s;
+	}
+	.toc nav p {
+		margin-bottom: 10px;
+		opacity: 0.78;
+	}
+	.toc:is(:hover, :focus-within, .open) nav {
+		opacity: 1;
+		visibility: visible;
+	}
+	.toc:is(:hover, :focus-within, .open) .marks {
+		opacity: 0;
+	}
+	.toc:has(.marks:focus-visible) nav {
+		outline: 1.5px solid;
+		outline-offset: 3px;
+		border-radius: 4px;
+	}
+}
+@keyframes mark {
+	from {
+		scale: 0 1;
+	}
+}

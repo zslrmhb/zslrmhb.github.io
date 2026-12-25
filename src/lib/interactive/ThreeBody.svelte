@@ -4,7 +4,6 @@
 	import { createOrbitScales } from './plot';
 	import type { InteractiveConfig } from './config';
 	import { RangeControl, WidgetFrame } from '$lib/components/interactive';
-	import './interactive.css';
 	let { config }: { config: InteractiveConfig } = $props();
 	let canvas: HTMLCanvasElement;
 	let entry = $state<HTMLButtonElement>();
