@@ -3,118 +3,81 @@
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<script>
-			try {
-				const savedTheme = localStorage.getItem('theme');
-				const useDark = savedTheme === 'dark';
-				document.documentElement.classList.toggle('dark', useDark);
-				document.documentElement.style.colorScheme = useDark ? 'dark' : 'light';
-			} catch {}
-
-			if (
-				location.pathname === '/' &&
-				!location.hash &&
-				matchMedia('(prefers-reduced-motion: no-preference)').matches
-			) {
-				try {
-					if (!sessionStorage.getItem('folio:entrance-seen')) {
-						const root = document.documentElement;
-						root.dataset.entrance = 'pending';
-						setTimeout(() => {
-							if (root.dataset.entrance === 'pending') delete root.dataset.entrance;
-						}, 2500);
-					}
-				} catch {}
-			}
-		</script>
-		<style>
-			.page-entrance {
-				display: none;
-			}
-			@media (prefers-reduced-motion: no-preference) {
-				html[data-entrance] .page-entrance {
-					display: block;
-					position: fixed;
-					inset: 0;
-					z-index: 20;
-					pointer-events: none;
-				}
-				html[data-entrance='pending'] .page-entrance {
-					background: #fff;
-				}
-				.page-entrance canvas {
-					display: block;
-					position: absolute;
-					inset: 0;
-					z-index: 1;
-					width: 100%;
-					height: 100%;
-				}
-				.entrance-skip {
-					position: absolute;
-					z-index: 2;
-					inset: auto 1rem 1rem auto;
-					pointer-events: auto;
-					color: #242421;
-					background: #fff;
-					text-decoration: underline;
-					text-underline-offset: 0.25em;
-				}
-				html[data-entrance] [data-entrance-hero] {
-					opacity: 0;
-				}
-				html[data-entrance='pending'] .entrance-skip,
-				html[data-entrance='blank'] .entrance-skip {
-					visibility: hidden;
-				}
-			}
-		</style>
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+		<link
+			rel="stylesheet"
+			href="https://fonts.googleapis.com/css2?family=Long+Cang&family=Spectral:wght@300&family=Waiting+for+the+Sunrise&display=swap"
+		/>
 		
-		<link href="./_app/immutable/assets/0.DTrnJxxs.css" rel="stylesheet">
-		<link rel="modulepreload" href="./_app/immutable/entry/start.CItq6a9V.js">
-		<link rel="modulepreload" href="./_app/immutable/chunks/IsqjtYO7.js">
-		<link rel="modulepreload" href="./_app/immutable/chunks/DB6yj9-w.js">
-		<link rel="modulepreload" href="./_app/immutable/chunks/u5grfkyq.js">
-		<link rel="modulepreload" href="./_app/immutable/entry/app.CYhb8u_K.js">
+		<link href="./_app/immutable/assets/0.DWybhbr4.css" rel="stylesheet">
+		<link rel="modulepreload" href="./_app/immutable/entry/start.BO1KX_wR.js">
+		<link rel="modulepreload" href="./_app/immutable/chunks/ETfMJq44.js">
+		<link rel="modulepreload" href="./_app/immutable/chunks/Co5vQ9Rm.js">
+		<link rel="modulepreload" href="./_app/immutable/entry/app.ChbC6AGb.js">
 		<link rel="modulepreload" href="./_app/immutable/chunks/D9Z9MdNV.js">
 		<link rel="modulepreload" href="./_app/immutable/chunks/DsnmJJEf.js">
-		<link rel="modulepreload" href="./_app/immutable/chunks/DxAUNZmX.js">
-		<link rel="modulepreload" href="./_app/immutable/chunks/bF_iN_sp.js">
-		<link rel="modulepreload" href="./_app/immutable/chunks/CTq5OgsA.js">
-		<link rel="modulepreload" href="./_app/immutable/nodes/0.C6XQHHAt.js">
-		<link rel="modulepreload" href="./_app/immutable/chunks/YUbDy_n_.js">
-		<link rel="modulepreload" href="./_app/immutable/chunks/BLisjFOP.js">
-		<link rel="modulepreload" href="./_app/immutable/chunks/yf2ImrLy.js">
-		<link rel="modulepreload" href="./_app/immutable/chunks/xbw6rOtk.js">
-		<link rel="modulepreload" href="./_app/immutable/chunks/stMc4nRA.js">
-		<link rel="modulepreload" href="./_app/immutable/chunks/Dz-KBhu9.js">
-		<link rel="modulepreload" href="./_app/immutable/nodes/4.B6X54zFw.js">
-		<link rel="modulepreload" href="./_app/immutable/chunks/DKKn9gH_.js">
-		<link rel="modulepreload" href="./_app/immutable/chunks/PoBQ9GQg.js">
-		<link rel="modulepreload" href="./_app/immutable/chunks/BMsBPgCx.js"><!--u4k2t--><meta name="description" content="Notes and resources from Hongbin Miao on AI, engineering, and learning."/><!----><title>Notes — Hongbin Miao</title>
+		<link rel="modulepreload" href="./_app/immutable/chunks/cjGaYGUa.js">
+		<link rel="modulepreload" href="./_app/immutable/chunks/BH_VkBZe.js">
+		<link rel="modulepreload" href="./_app/immutable/chunks/CI9J8rLB.js">
+		<link rel="modulepreload" href="./_app/immutable/nodes/0.D__963oc.js">
+		<link rel="modulepreload" href="./_app/immutable/chunks/DoqkJ0Or.js">
+		<link rel="modulepreload" href="./_app/immutable/chunks/Dho5LbcI.js">
+		<link rel="modulepreload" href="./_app/immutable/chunks/DI_MJ4aj.js">
+		<link rel="modulepreload" href="./_app/immutable/chunks/Hmsd6IJe.js">
+		<link rel="modulepreload" href="./_app/immutable/chunks/DQTYLpv8.js">
+		<link rel="modulepreload" href="./_app/immutable/nodes/3.f411IR3S.js">
+		<link rel="modulepreload" href="./_app/immutable/chunks/C27EXEkC.js">
+		<link rel="modulepreload" href="./_app/immutable/chunks/ZmFpKrO0.js">
+		<link rel="modulepreload" href="./_app/immutable/chunks/Dxufz2JY.js">
+		<link rel="modulepreload" href="./_app/immutable/chunks/Yfxxphyk.js">
+		<link rel="modulepreload" href="./_app/immutable/chunks/BywXWehd.js">
+		<link rel="modulepreload" href="./_app/immutable/chunks/61aO_TjP.js">
+		<link rel="modulepreload" href="./_app/immutable/chunks/B6vmwOdY.js">
+		<link rel="modulepreload" href="./_app/immutable/chunks/BapP36gs.js"><!--u4k2t--><meta name="description" content="Notes and resources from Hongbin Miao on AI, engineering, and learning."/><!----><title>Notes — Hongbin Miao</title>
+		<noscript>
+			<style>
+				/* Without scripts nothing is drawn: show the pictures, and let the paper be pushed by hand */
+				.handscroll .view {
+					overflow-x: auto;
+				}
+				.handscroll img,
+				.album img {
+					opacity: 1 !important;
+					mask: none !important;
+				}
+				.handscroll .scene {
+					--picture-height: 40svh;
+					--picture-top: 20svh;
+					--picture-width: 50svh;
+				}
+				.handscroll .scene img {
+					object-fit: contain;
+				}
+				.handscroll .boat {
+					left: 48vw;
+					top: 48svh;
+				}
+			</style>
+		</noscript>
 	</head>
 	<body data-sveltekit-preload-data="hover">
-		<div class="page-entrance">
-			<canvas aria-hidden="true"></canvas>
-			<p class="entrance-status sr-only" role="status"></p>
-			<button class="entrance-skip" type="button">Skip intro</button>
-		</div>
-		<div style="display: contents"><!--[--><!--[0--><!--[--><a class="skip" href="#main">Skip to content</a> <div id="top" class="site-shell world-document"><!--[0--><!--[0--><header class="site-nav"><a class="nav-name" href="/">Hongbin Miao<span lang="zh">缪鸿彬</span></a> <nav aria-label="Primary"><!--[--><a href="/">Home</a><a href="/blog" aria-current="page">Notes</a><a href="/photography">Photography</a><!--]--></nav> <button type="button" class="theme-toggle compact  invisible" aria-label="Switch to dark mode">Dark</button><!----></header><!--]--><!--]--> <!--[-1--><!--[--><main id="main" class="notes-page"><header class="notes-intro"><h1>Notes</h1> <p>Working notes on AI, engineering, and learning.</p></header> <!--[0--><ul><!--[--><li><a href="/blog/interaction-lab"><time datetime="2026-10-18T00:00:00.000Z">October 18, 2026</time> <div><h2>Interaction lab</h2> <!--[0--><p>A public test bed for reusable 2D and 3D interactions in future notes.</p><!--]--></div> <span class="note-tag">Note</span></a></li><li><a href="/blog/deep-learning-resources"><time datetime="2025-08-21T00:00:00.000Z">August 21, 2025</time> <div><h2>AI Resources</h2> <!--[0--><p>This page is a collection of AI-related resources that I personally found helpful.</p><!--]--></div> <span class="note-tag">Deep Learning</span></a></li><!--]--></ul><!--]--></main><!--]--><!--]--><!----> <footer class="site-footer"><span>Hongbin Miao <span lang="zh">缪鸿彬</span></span> <div class="footer-links"><!--[--><a href="https://github.com/zslrmhb" target="_blank" rel="noreferrer">GitHub</a><a href="https://www.linkedin.com/in/hongbinmiao/" target="_blank" rel="noreferrer">LinkedIn</a><!--]--> <a href="#top">Back to top</a></div></footer></div><!--]--><!--]--> <!--[-1--><!--]--><!--]-->
+		<div style="display: contents"><!--[--><!--[0--><!--[--><a class="skip" href="#main">Skip to content</a> <div class="grain" aria-hidden="true"></div> <!--[0--><header class="site-header plain"><!--[0--><a class="text-link" href="/">Hongbin Miao</a><!--]--> <nav aria-label="Main"><!--[--><a class="text-link" href="/#about">About</a><a class="text-link" href="/#work">Work</a><a class="text-link" href="/photography">Photographs</a><a class="text-link" href="/blog" aria-current="page">Notes</a><!--]--></nav></header><!--]--> <!--[--><main id="main" class="plain-page"><h1 class="title"><span class="saying "><button type="button" lang="zh-Hant" aria-expanded="false">學而不厭</button><span class="meaning">Learning, and never tiring of it.<!--[0--><i>The Analects</i><!--]--></span></span><!---->Notes</h1> <p class="introduction">Working notes on AI, engineering, and learning.</p> <!--[0--><!--$s1--><!--[-1--><!--]--> <!--[--><section class="year"><!----><h2>2026<!----></h2><!----> <div class="pen-rule" aria-hidden="true"><!--[-1--><!--]--></div><!----> <ul class="row"><!--[--><li><!--[0--><a href="/blog/interaction-lab"><b>Interaction lab</b><!--[--><span>A public test bed for reusable 2D and 3D interactions in future notes.</span><span>Oct 18, 2026</span><!--]--><!----></a><!--]--></li><!--]--> <!--[-1--><!--]--></ul><!----></section><section class="year"><!----><h2>2025<!----></h2><!----> <div class="pen-rule" aria-hidden="true"><!--[-1--><!--]--></div><!----> <ul class="row"><!--[--><li><!--[0--><a href="/blog/deep-learning-resources"><b>AI Resources</b><!--[--><span>This page is a collection of AI-related resources that I personally found helpful.</span><span>Aug 21, 2025</span><!--]--><!----></a><!--]--></li><!--]--> <!--[-1--><!--]--></ul><!----></section><!--]--><!--]--></main> <footer class="site-footer"><div class="pen-rule" aria-hidden="true"><!--[-1--><!--]--></div><!----> <nav aria-label="Elsewhere"><a class="text-link" href="https://github.com/zslrmhb">GitHub</a> <a class="text-link" href="https://www.linkedin.com/in/hongbinmiao/">LinkedIn</a> <a class="text-link" href="/">Back to the beginning</a></nav></footer><!----><!--]--><!----><!--]--><!--]--> <!--[-1--><!--]--><!--]-->
 			
 			<script>
 				{
-					__sveltekit_1n8z3w9 = {
+					__sveltekit_dyf7cu = {
 						base: new URL(".", location).pathname.slice(0, -1)
 					};
 
 					const element = document.currentScript.parentElement;
 
 					Promise.all([
-						import("./_app/immutable/entry/start.CItq6a9V.js"),
-						import("./_app/immutable/entry/app.CYhb8u_K.js")
+						import("./_app/immutable/entry/start.BO1KX_wR.js"),
+						import("./_app/immutable/entry/app.ChbC6AGb.js")
 					]).then(([kit, app]) => {
 						kit.start(app, element, {
-							node_ids: [0, 4],
+							node_ids: [0, 3],
 							data: [null,{type:"data",data:{posts:[{title:"Interaction lab",description:"A public test bed for reusable 2D and 3D interactions in future notes.",author:"Hongbin Miao",layout:"explorable",date:"2026-10-18T00:00:00.000Z",published:true,slug:"interaction-lab"},{title:"AI Resources",date:"2025-08-21T00:00:00.000Z",published:true,author:"Hongbin Miao",summary:"This page is a collection of AI-related resources that I personally found helpful.",categories:["Deep Learning"],slug:"deep-learning-resources"}]},uses:{}}],
 							form: null,
 							error: null
