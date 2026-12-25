@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { onMount, onDestroy, tick } from 'svelte';
-	import ModeToggle from '$lib/components/portfolio/ModeToggle.svelte';
 	import { RangeControl, SegmentedControl, ToggleControl } from '$lib/components/interactive';
 	import ThrelteScene, { type ThrelteSceneController } from './ThrelteScene.svelte';
 	import ThrelteCanvas from './ThrelteCanvas.svelte';
@@ -88,7 +87,7 @@
 			<h2 id="explore-title">The figure-eight orbit</h2>
 		</div>
 		<div class="explore-actions">
-			<ModeToggle /><button onclick={() => dialog.close()}>Back to reading</button>
+			<button onclick={() => dialog.close()}>Back to reading</button>
 		</div>
 	</header>
 	<div class="explore-layout">

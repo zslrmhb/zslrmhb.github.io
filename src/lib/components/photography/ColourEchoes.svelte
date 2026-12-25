@@ -262,9 +262,7 @@
 
 <section id="colour-echoes" class="colour-walk border-y py-8 md:py-12" aria-labelledby="echo-title">
 	<header class="mb-7 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3">
-		<h2 id="echo-title" tabindex="-1" bind:this={heading}>
-			Visual echoes <span lang="zh-Hant">觀物</span>
-		</h2>
+		<h2 id="echo-title" tabindex="-1" bind:this={heading}>Visual echoes</h2>
 		<a class="underline underline-offset-4" href="#photographs">Browse</a>
 	</header>
 	{#if frames.length > 1}
@@ -476,15 +474,8 @@
 		border-color: var(--line);
 	}
 	#echo-title {
-		font-size: clamp(2rem, 4vw, 3rem);
-		line-height: 1.05;
+		font: 400 34px/1.2 var(--hand);
 		scroll-margin-top: 6rem;
-	}
-	#echo-title span {
-		font: 1rem var(--font-cjk-serif);
-		white-space: nowrap;
-		margin-inline-start: 0.6em;
-		color: var(--muted);
 	}
 	.walk-trail {
 		position: sticky;

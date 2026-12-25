@@ -1,0 +1,299 @@
+/* Paper, ink and the two hands. Everything on the site is drawn from these. */
+@font-face {
+	/* Pen handwriting for the classical lines: a subset of an open font, licence in OFL.txt beside it */
+	font-family: 'Scroll Pen';
+	src: url('/scroll/font/scroll-pen.woff2') format('woff2');
+	font-display: swap;
+}
+/* A percentage that can be animated: how far a photograph has come up through its drawing */
+@property --reveal {
+	syntax: '<percentage>';
+	inherits: false;
+	initial-value: 0%;
+}
+:root {
+	color-scheme: light;
+	--ink: #28323a;
+	--paper: #f7f7f4;
+	--hand: 'Waiting for the Sunrise', 'Long Cang', cursive;
+	--brush: 'Long Cang', 'Kaiti SC', KaiTi, cursive;
+	--pen: 'Scroll Pen', 'Iansui', 'Kaiti TC', 'Kaiti SC', KaiTi, serif;
+	--body: Spectral, 'Songti SC', serif;
+	/* Used by visual echoes and the interactive experiments */
+	--muted: #525b61;
+	--line: rgb(40 50 58 / 0.3);
+	--accent: var(--ink);
+	--panel: transparent;
+	--trail-one: #28323a;
+	--trail-two: #6c8093;
+	--trail-three: #a8773a;
+	--danger: #b63832;
+	--side: max(7vw, 22px);
+}
+@theme inline {
+	--color-border: var(--line);
+}
+
+html {
+	background: var(--paper);
+	-webkit-text-size-adjust: 100%;
+}
+body {
+	margin: 0;
+	overflow-x: clip;
+	color: var(--ink);
+	font: 300 17px/1.6 var(--body);
+	-webkit-font-smoothing: antialiased;
+}
+/* One paper under everything. Photographs lie on top of it, exactly as they were taken. */
+.grain {
+	position: fixed;
+	inset: 0;
+	z-index: -1;
+	pointer-events: none;
+	background: url('/scroll/grain.webp');
+}
+a {
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.22em;
+}
+button {
+	cursor: pointer;
+}
+:focus-visible {
+	outline: 1.5px solid currentColor;
+	outline-offset: 4px;
+	border-radius: 4px;
+}
+:is(h1, h2, h3, figure, main, section):focus {
+	outline: none;
+}
+h1,
+h2,
+h3 {
+	text-wrap: balance;
+}
+.skip {
+	position: fixed;
+	left: 20px;
+	top: -100px;
+	z-index: 20;
+	padding: 10px;
+	background: var(--paper);
+}
+.skip:focus {
+	top: 0;
+}
+
+/* Links and buttons that are only words */
+.text-link {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	font: 400 21px/1 var(--hand);
+	text-decoration: none;
+	white-space: nowrap;
+}
+.text-link:hover,
+.text-link[aria-current] {
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.26em;
+}
+
+/* Pen lines in SVG */
+.pen-lines {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+	fill: none;
+	stroke: var(--ink);
+	stroke-width: 1.15px;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	stroke-dasharray: 1400;
+}
+.pen-lines path {
+	vector-effect: non-scaling-stroke;
+	animation: draw 2.6s cubic-bezier(0.3, 0.1, 0.4, 1) both;
+}
+.pen-rule {
+	position: relative;
+	height: 20px;
+}
+.pen-rule .pen-lines {
+	stroke-width: 1.35px;
+}
+@keyframes draw {
+	from {
+		stroke-dashoffset: 1400;
+	}
+	to {
+		stroke-dashoffset: 0;
+	}
+}
+
+/* The menu */
+.site-header {
+	position: fixed;
+	right: var(--side);
+	top: max(5svh, 18px);
+	z-index: 5;
+	transition:
+		opacity 0.6s,
+		visibility 0.6s;
+}
+.site-header nav {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 26px;
+}
+.site-header.away:not(:focus-within) {
+	opacity: 0;
+	visibility: hidden;
+}
+.site-header.on-paper {
+	background: var(--paper);
+	box-shadow: 0 0 22px 18px var(--paper);
+}
+/* On the pages after the first the name leads back to it */
+.site-header.plain {
+	left: var(--side);
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 0 40px;
+}
+.site-header.plain:not(.on-paper) {
+	position: absolute;
+}
+@media (max-width: 700px) {
+	.site-header {
+		top: 14px;
+		right: 22px;
+	}
+	.site-header nav {
+		gap: 0 18px;
+	}
+}
+
+/* A list of things made, places been, notes written */
+.row li {
+	display: block;
+}
+.row :is(a, button) {
+	display: block;
+	width: 100%;
+	padding-bottom: 12px;
+	text-align: left;
+	text-decoration: none;
+}
+.row b {
+	display: block;
+	margin-bottom: 5px;
+	font: 400 23px/1.25 var(--hand);
+}
+.row :is(a, button):hover b {
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.26em;
+}
+.row span {
+	display: block;
+	opacity: 0.78;
+}
+.title {
+	display: flex;
+	gap: 16px;
+	align-items: flex-end;
+	font: 400 21px/1 var(--hand);
+}
+.year {
+	padding-top: 5svh;
+}
+.year > :first-child {
+	font: 400 23px/1 var(--hand);
+}
+.year .pen-rule {
+	margin-bottom: 20px;
+}
+.year .row {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+	gap: 30px 44px;
+}
+input[type='search'] {
+	display: block;
+	width: min(300px, 100%);
+	height: 44px;
+	padding: 0 2px;
+	border: 0;
+	border-bottom: 1.3px solid;
+	border-radius: 0;
+	background: none;
+	font: 400 21px/1 var(--hand);
+	appearance: none;
+}
+input[type='search']::placeholder {
+	color: inherit;
+	opacity: 0.72;
+}
+input[type='range'] {
+	height: 44px;
+	margin: 0;
+	background: linear-gradient(var(--ink), var(--ink)) center / 100% 1.3px no-repeat;
+	cursor: pointer;
+	appearance: none;
+}
+input[type='range']::-webkit-slider-thumb {
+	width: 13px;
+	height: 13px;
+	border-radius: 50%;
+	background: var(--ink);
+	-webkit-appearance: none;
+}
+input[type='range']::-moz-range-thumb {
+	width: 13px;
+	height: 13px;
+	border: 0;
+	border-radius: 50%;
+	background: var(--ink);
+}
+.nothing {
+	padding-top: 5svh;
+}
+
+/* A page of its own, such as the list of notes */
+.plain-page {
+	padding: max(20svh, 132px) var(--side) 10svh;
+}
+/* Text that would otherwise hug the circle under the title's last character */
+.plain-page .introduction {
+	margin-top: 3svh;
+}
+.site-footer {
+	padding: 0 var(--side) max(5svh, 28px);
+}
+.site-footer nav {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 34px;
+	padding-top: 14px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	::view-transition-group(root) {
+		animation-duration: 0.5s;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	*,
+	::before,
+	::after {
+		animation: none !important;
+		transition: none !important;
+	}
+}

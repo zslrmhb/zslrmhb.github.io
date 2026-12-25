@@ -1,174 +1,194 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { isTerminalHeading, numberHeadings, type TocHeading } from '$lib/blog/toc';
+	import { replaceState } from '$app/navigation';
+	import { page } from '$app/state';
+	import { isTerminalHeading, numberHeadings, readingLine, type TocHeading } from '$lib/blog/toc';
+	import { noise } from '$lib/scroll/math';
+	import { trail } from '$lib/scroll/pen';
 
+	/**
+	 * The contents of a note, made from its own headings. On wide screens one short pen mark for each
+	 * heading floats at the left and opens into the list; on small ones it is a line that unfolds.
+	 */
 	let { title = 'This note' }: { title?: string } = $props();
+
 	let headings = $state<TocHeading[]>([]);
-	let active = $state('');
-	let mobileOpen = $state(false);
-	let markNodes: HTMLElement[] = [];
-	let pointerY: number | null = null;
-	let proximityFrame = 0;
+	let elements: HTMLElement[] = [];
+	let active = $state(0);
+	let open = $state(false);
+	let unfolded = $state(false);
+	/** A part that was asked for stays marked until the reader moves on. */
+	let pinned = -1;
+	let landed = false;
 
-	function headingId(element: HTMLElement) {
-		if (element.id) return element.id;
-		const id = (element.textContent ?? '')
-			.toLowerCase()
-			.trim()
-			.replace(/[^\p{L}\p{N}]+/gu, '-')
-			.replace(/^-|-$/g, '');
-		if (id) element.id = id;
-		return id;
-	}
+	let aside = $state<HTMLElement>();
+	let list = $state<HTMLElement>();
+	let marks = $state<HTMLElement[]>([]);
+	let dot = $state(0);
 
-	function activate(id: string) {
-		active = id;
-	}
+	const mark = (index: number) =>
+		trail(
+			[
+				[1, 2 + noise(index * 1.7) * 0.7],
+				[15, 2 + noise(index * 2.3 + 5) * 0.9],
+				[29, 2 + noise(index * 1.1 + 9) * 0.7]
+			].flat(),
+			{ jitter: 0.35, step: 3 }
+		).d;
 
-	function registerMark(node: HTMLElement, index: number) {
-		markNodes[index] = node;
-		return {
-			destroy() {
-				if (markNodes[index] === node) delete markNodes[index];
-			}
-		};
-	}
-
-	function scheduleProximity() {
-		if (proximityFrame) return;
-		proximityFrame = requestAnimationFrame(() => {
-			proximityFrame = 0;
-			if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-				markNodes.forEach((mark) => mark.style.removeProperty('--toc-wave'));
-				return;
-			}
-			const centers = markNodes.map((mark) => {
-				const rect = mark.getBoundingClientRect();
-				return rect.top + rect.height / 2;
-			});
-			const strengths = centers.map((center) =>
-				pointerY === null ? 0 : Math.exp(-Math.abs(pointerY - center) / 54)
-			);
-			markNodes.forEach((mark, index) => {
-				mark.style.setProperty('--toc-wave', String(1 + strengths[index] * 0.75));
-			});
+	function follow() {
+		if (!elements.length) return;
+		const { scrollHeight } = document.documentElement;
+		const line = readingLine(innerHeight, scrollY, scrollHeight - innerHeight);
+		let next = 0;
+		elements.forEach((element, index) => {
+			if (element.getBoundingClientRect().top <= line + 1) next = index;
 		});
+		active = pinned >= 0 ? pinned : next;
 	}
 
-	function handlePointerMove(event: PointerEvent) {
-		if (event.pointerType !== 'mouse') return;
-		pointerY = event.clientY;
-		scheduleProximity();
-	}
+	// The dot moves to the current mark, and the open list keeps the current part in sight
+	$effect(() => {
+		const current = marks[active];
+		if (current) dot = current.offsetTop + current.offsetHeight / 2;
+		if (!list || aside?.matches(':hover')) return;
+		const link = list.querySelectorAll<HTMLElement>('a')[active];
+		if (link) list.scrollTop = link.offsetTop - list.clientHeight / 2;
+	});
 
-	function handlePointerLeave() {
-		pointerY = null;
-		scheduleProximity();
+	function go(event: MouseEvent, index: number) {
+		if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+		event.preventDefault();
+		const target = elements[index];
+		const link = event.currentTarget as HTMLElement;
+		pinned = index;
+		landed = open = unfolded = false;
+		const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+		// The fold above the text has just closed, so measure once it has
+		requestAnimationFrame(() => {
+			scrollTo({
+				top: scrollY + target.getBoundingClientRect().top - Math.min(110, innerHeight * 0.16),
+				behavior: still ? 'instant' : 'smooth'
+			});
+			follow();
+		});
+		replaceState(`#${headings[index].id}`, page.state);
+		if (event.detail) link.blur();
+		else {
+			target.tabIndex = -1;
+			target.focus({ preventScroll: true });
+		}
 	}
 
 	onMount(() => {
-		const elements = Array.from(
-			document.querySelectorAll<HTMLElement>('.markdown h2, .markdown h3')
+		elements = [...document.querySelectorAll<HTMLElement>('.note-body :is(h2, h3)')];
+		headings = numberHeadings(
+			elements.map((element, index) => ({
+				id: (element.id ||= `part-${index + 1}`),
+				text: element.textContent?.trim() ?? '',
+				level: element.tagName === 'H3' ? 3 : 2
+			}))
 		);
-		const headingData = elements.map((element) => {
-			const text = element.textContent?.trim() || '';
-			return {
-				id: headingId(element),
-				text,
-				level: element.tagName === 'H3' ? (3 as const) : (2 as const)
-			};
-		});
-		headings = numberHeadings(headingData);
 
 		let frame = 0;
-		const update = () => {
-			frame = 0;
-			let next = headings[0]?.id ?? '';
-			for (const element of elements) {
-				if (element.getBoundingClientRect().top <= innerHeight * 0.24) next = headingId(element);
-				else break;
-			}
-			if (scrollY + innerHeight >= document.documentElement.scrollHeight - 8)
-				next = headings.at(-1)?.id ?? next;
-			active = next;
+		const soon = () => {
+			frame ||= requestAnimationFrame(() => {
+				frame = 0;
+				follow();
+			});
 		};
-		const schedule = () => {
-			if (!frame) frame = requestAnimationFrame(update);
+		const release = () => {
+			pinned = -1;
+			landed = false;
 		};
-		update();
-		window.addEventListener('scroll', schedule, { passive: true });
-		window.addEventListener('resize', schedule, { passive: true });
-		window.addEventListener('hashchange', schedule);
-		window.addEventListener('resize', scheduleProximity, { passive: true });
+		const stop = new AbortController();
+		const options = { signal: stop.signal, passive: true };
+		const onscroll = () => {
+			if (landed) release();
+			soon();
+		};
+		addEventListener('scroll', onscroll, options);
+		document.addEventListener('scrollend', () => (landed = pinned >= 0), options);
+		addEventListener('resize', soon, options);
+		for (const kind of ['pointerdown', 'wheel', 'touchmove', 'keydown'])
+			addEventListener(kind, release, options);
+		addEventListener(
+			'pointerdown',
+			(event) => {
+				if (!aside?.contains(event.target as Node)) open = false;
+			},
+			options
+		);
+		follow();
 		return () => {
+			stop.abort();
 			cancelAnimationFrame(frame);
-			cancelAnimationFrame(proximityFrame);
-			window.removeEventListener('scroll', schedule);
-			window.removeEventListener('resize', schedule);
-			window.removeEventListener('hashchange', schedule);
-			window.removeEventListener('resize', scheduleProximity);
 		};
 	});
 </script>
 
-<aside class="article-toc" aria-label="On this page">
-	<button
-		class="toc-rail"
-		type="button"
+{#snippet parts()}
+	<ol>
+		{#each headings as heading, index (heading.id)}
+			<li
+				class:sub={heading.level === 3 && !isTerminalHeading(heading.text)}
+				class:terminal={isTerminalHeading(heading.text)}
+			>
+				<a
+					href="#{heading.id}"
+					aria-current={active === index ? 'location' : undefined}
+					onclick={(event) => go(event, index)}
+				>
+					{#if heading.number}<span>{heading.number}</span>{/if}<em>{heading.text}</em>
+				</a>
+			</li>
+		{/each}
+	</ol>
+{/snippet}
+
+{#if headings.length > 1}
+	<aside
+		class="toc"
+		class:open
 		aria-label="On this page"
-		onclick={(event) => {
-			if (event.detail) event.currentTarget.blur();
-			else event.currentTarget.nextElementSibling?.querySelector('a')?.focus();
+		style:--count={headings.length}
+		bind:this={aside}
+		onpointerleave={(event) => {
+			if (event.pointerType === 'mouse') open = false;
 		}}
-		onpointermove={handlePointerMove}
-		onpointerleave={handlePointerLeave}
 	>
-		<span class="toc-rail-marks" aria-hidden="true">
-			{#each headings as heading, index (heading.id)}
-				<i use:registerMark={index} class:active-mark={active === heading.id}></i>
-			{/each}
-		</span>
-	</button>
-
-	<nav class="toc-panel" aria-label={`Contents for ${title}`}>
-		<p class="toc-title">On this page</p>
-		<ol>
-			{#each headings as heading (heading.id)}
-				<li class:subsection={heading.level === 3} class:terminal={isTerminalHeading(heading.text)}>
-					<a
-						href={`#${heading.id}`}
-						aria-current={active === heading.id ? 'location' : undefined}
-						onclick={(event) => {
-							activate(heading.id);
-							if (event.detail) event.currentTarget.blur();
-						}}
-					>
-						{#if heading.number}<span>{heading.number}</span>{/if}{heading.text}
-					</a>
-				</li>
-			{/each}
-		</ol>
-	</nav>
-
-	<details class="mobile-toc" bind:open={mobileOpen}>
-		<summary
-			>On this page <span>{headings.find((heading) => heading.id === active)?.text}</span></summary
+		<button
+			class="marks"
+			type="button"
+			aria-label="On this page"
+			onclick={(event) => {
+				// A pointer over the marks is enough, a finger taps them; from the keyboard, Enter goes to the current part
+				if (event.detail) {
+					open = true;
+					event.currentTarget.blur();
+				} else list?.querySelector<HTMLElement>('[aria-current]')?.focus();
+			}}
 		>
-		<ol>
-			{#each headings as heading (heading.id)}
-				<li class:subsection={heading.level === 3} class:terminal={isTerminalHeading(heading.text)}>
-					<a
-						href={`#${heading.id}`}
-						aria-current={active === heading.id ? 'location' : undefined}
-						onclick={() => {
-							activate(heading.id);
-							mobileOpen = false;
-						}}
-					>
-						{#if heading.number}<span>{heading.number}</span>{/if}{heading.text}
-					</a>
-				</li>
+			<b style:translate="0 {dot}px"></b>
+			{#each headings as heading, index (heading.id)}
+				<i
+					class:sub={heading.level === 3}
+					class:on={active === index}
+					style:--turn={Math.min(index, 16)}
+					bind:this={marks[index]}
+					><svg viewBox="0 0 30 4" preserveAspectRatio="none" aria-hidden="true"
+						><path d={mark(index)} /></svg
+					></i
+				>
 			{/each}
-		</ol>
-	</details>
-</aside>
+		</button>
+		<nav aria-label="Contents of {title}" bind:this={list}>
+			<p>On this page</p>
+			{@render parts()}
+		</nav>
+		<details bind:open={unfolded}>
+			<summary>On this page<span>{headings[active]?.text}</span></summary>
+			{@render parts()}
+		</details>
+	</aside>
+{/if}
