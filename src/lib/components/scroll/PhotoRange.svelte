@@ -188,7 +188,8 @@
 		if (press) {
 			press.pulled ||= Math.abs(event.clientX - press.x) > 5;
 			if (press.pulled) reach(event, true);
-		} else if (loose && event.pointerType === 'mouse') reach(event);
+			// A mouse that happens to be here does not stop the boat on its first way
+		} else if (loose && sailing === undefined && event.pointerType === 'mouse') reach(event);
 	}
 	function onpointerup(event: PointerEvent) {
 		if (press && !press.pulled) {
