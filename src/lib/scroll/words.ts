@@ -35,6 +35,11 @@ export const WORDS = {
 		source: 'Xie Cheng, History of Later Han'
 	},
 	photographs: { text: '觀物', meaning: 'Looking at things.' },
+	hills: {
+		text: '輕舟已過萬重山',
+		meaning: 'The light boat is already past ten thousand mountains.',
+		source: 'Li Bai'
+	},
 	boat: {
 		text: '縱一葦之所如',
 		meaning: 'Let this reed of a boat go where it will.',
@@ -74,6 +79,16 @@ export const QUOTE: Saying = {
 		"We can only see what is in front, not what is behind. So doesn't that mean we miss half of everything?",
 	source: 'Yang-Yang in Yi Yi'
 };
+
+/** The five traditional colours, for sorting photographs. The first is both blue and green. */
+export const COLOURS = {
+	blue: { text: '青', meaning: 'Blue and green' },
+	red: { text: '赤', meaning: 'Red' },
+	yellow: { text: '黃', meaning: 'Yellow and brown' },
+	white: { text: '白', meaning: 'White' },
+	black: { text: '黑', meaning: 'Black' }
+} satisfies Record<string, Saying>;
+export type ColourName = keyof typeof COLOURS;
 
 export type SeasonStyle = { name: Saying; verse: Saying; doodle: SeasonDoodle };
 

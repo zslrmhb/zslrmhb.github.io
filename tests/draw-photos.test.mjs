@@ -87,6 +87,7 @@ test('draws new photos, keeps old ones and cleans up after removed ones', async 
 			['1', false, 'A shore']
 		]
 	);
+	for (const { colour } of await album()) assert.match(colour, /^#[0-9a-f]{6}$/);
 	assert.deepEqual(await pictures(), ['1.webp', '2-900.webp', '2.webp']);
 	assert.deepEqual((await readdir(path.join(root, 'static/scroll/pen'))).sort(), [
 		'2025-autumn.json',

@@ -1,6 +1,7 @@
 // Prepares every photograph for the album: a picture without the border some camera apps add,
-// and a pen drawing of it. Runs after the weekly Instagram refresh and only handles photos it has
-// not seen before, so it is quick. Needs cwebp and dwebp.
+// a pen drawing of it, and the one colour that stands for it from far away. Runs after the weekly
+// Instagram refresh and only handles photos it has not seen before, so it is quick. Needs cwebp and
+// dwebp.
 //
 //   npm run photos:draw             new photos only
 //   npm run photos:draw -- --all    every photo again, after a change to the drawing program
@@ -14,6 +15,7 @@ import { promisify } from 'node:util';
 import { seasonOf } from '../src/lib/scroll/dates.ts';
 import { draw, findPicture } from '../src/lib/scroll/trace.js';
 import { imageDimensions } from './photo-assets.mjs';
+import { mainColour } from './photo-colour.mjs';
 
 const execFile = promisify(execFileCallback);
 const LARGE = 1700;
@@ -46,6 +48,15 @@ async function readGray(file, scratch) {
 		gray.set(bytes.subarray(row, row + width), y * width);
 	}
 	return { gray, width, height };
+}
+
+/** Red, green and blue of a WebP file, made small first: from far away nobody sees more. */
+async function readColours(file, scratch) {
+	const output = path.join(scratch, `${path.basename(file)}.ppm`);
+	await execFile('dwebp', ['-quiet', file, '-scale', '64', '64', '-ppm', '-o', output]);
+	const bytes = await readFile(output);
+	await unlink(output);
+	return bytes.subarray(bytes.length - 64 * 64 * 3);
 }
 
 /** Cut `box` out of the original and save it no larger than `longest`. */
@@ -117,12 +128,14 @@ export async function drawPhotos({ root = '.', all = false } = {}) {
 			entry = { ratio, trimmed };
 			drawn.push(photo.id);
 		}
+		const seen = entry.trimmed ? small : path.join(root, 'static', photo.medium);
 		return {
 			id: photo.id,
 			alt: (alts[photo.id] || photo.alt || '').replace(/\.$/, ''),
 			date: photo.takenAt.slice(0, 10),
 			ratio: entry.ratio,
 			trimmed: entry.trimmed,
+			colour: entry.colour ?? mainColour(await readColours(seen, scratch)),
 			post: photo.permalink
 		};
 	}

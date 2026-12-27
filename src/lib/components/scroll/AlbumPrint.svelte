@@ -3,8 +3,18 @@
 	import { describe, smallPhoto, type AlbumPhoto } from '$lib/scroll/album';
 	import PhotoLines from './PhotoLines.svelte';
 
-	let { photo, height, onopen }: { photo: AlbumPhoto; height: string; onopen: () => void } =
-		$props();
+	let {
+		photo,
+		height,
+		small = false,
+		onopen
+	}: {
+		photo: AlbumPhoto;
+		height: string;
+		/** One of many small prints: too small, and too many, for the brush. */
+		small?: boolean;
+		onopen: () => void;
+	} = $props();
 	let element: HTMLElement;
 	let seen = $state(false);
 	let loaded = $state(false);
@@ -35,7 +45,7 @@
 	onclick={onopen}
 	bind:this={element}
 >
-	{#if seen}<PhotoLines id={photo.id} beyond covered={loaded && revealed} />{/if}
+	{#if seen && !small}<PhotoLines id={photo.id} beyond covered={loaded && revealed} />{/if}
 	<img
 		src={smallPhoto(photo)}
 		alt={describe(photo)}

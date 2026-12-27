@@ -6,6 +6,7 @@
 	import PhotoSheet from '$lib/components/scroll/PhotoSheet.svelte';
 	import ProjectSheet from '$lib/components/scroll/ProjectSheet.svelte';
 	import { notesFrom } from '$lib/scroll/content';
+	import type { Arrangement } from '$lib/scroll/photos';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
@@ -13,7 +14,7 @@
 	let photoSheet: PhotoSheet;
 	let projectSheet: ProjectSheet;
 	let listSheet: ListSheet;
-	const onphoto = (id: string) => photoSheet.open(id);
+	const onphoto = (id: string, by?: Arrangement) => photoSheet.open(id, by);
 </script>
 
 <Meta />

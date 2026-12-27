@@ -37,9 +37,10 @@ export type MarginOptions = {
 const isSmall = () => innerWidth <= 700;
 
 /**
- * One line through the whole album: down a margin, across the page under each season's name, where it
- * makes that season's drawing, and down the other margin. `root` is the album in Album.svelte: an
- * introduction, the seasons and the far shore, each with an empty `svg.margin-line`.
+ * One line through the whole album: down a margin, across the page as the water below the hills, down
+ * the other margin, and back under each season's name, where it makes that season's drawing. `root` is
+ * the album in Album.svelte: an introduction, the seasons and the far shore, each with an empty
+ * `svg.margin-line`.
  */
 export function mountMargin(root: HTMLElement, { doodles, still }: MarginOptions) {
 	let parts: Part[] = [];
@@ -81,25 +82,28 @@ export function mountMargin(root: HTMLElement, { doodles, still }: MarginOptions
 					path.push(x, crossing + noise(x * 0.006) * 1.8);
 			};
 
-			if (index === 0) {
-				down(firstGoesBack ? right : left, 0, height, 1);
-			} else {
-				const heading = section.querySelector<HTMLElement>('.season-name');
-				crossing = isShore ? height * 0.56 : (heading?.offsetHeight ?? 0);
-				down(from, 0, crossing - 34, index);
-				path.push(from + direction * 4, crossing - 14, from + direction * 22, crossing - 2);
+			const water = section.querySelector('.range .far');
+			const heading = section.querySelector<HTMLElement>('.season-name');
+			if (isShore) crossing = height * 0.56;
+			else if (heading) crossing = heading.offsetHeight;
+			else if (water)
+				// As far below the hills as `--shallows` in range.css
+				crossing = water.getBoundingClientRect().bottom - section.getBoundingClientRect().top + 22;
+			down(from, 0, crossing - 34, index);
+			path.push(from + direction * 4, crossing - 14, from + direction * 22, crossing - 2);
 
-				if (isShore) {
-					const boat = section.querySelector<HTMLElement>('.far-boat');
-					const wide = boat?.offsetWidth ?? 0;
-					const x = width * (small ? 0.3 : 0.34);
-					if (boat) {
-						boat.style.left = `${x - wide * 0.5}px`;
-						boat.style.top = `${crossing - wide * 0.5}px`;
-					}
-					across(from + direction * 90, x - direction * (wide * 0.56 + 50));
-					path.push(x - direction * wide * 0.42, crossing - wide * 0.115);
-				} else {
+			if (isShore) {
+				const boat = section.querySelector<HTMLElement>('.far-boat');
+				const wide = boat?.offsetWidth ?? 0;
+				const x = width * (small ? 0.3 : 0.34);
+				if (boat) {
+					boat.style.left = `${x - wide * 0.5}px`;
+					boat.style.top = `${crossing - wide * 0.5}px`;
+				}
+				across(from + direction * 90, x - direction * (wide * 0.56 + 50));
+				path.push(x - direction * wide * 0.42, crossing - wide * 0.115);
+			} else {
+				if (heading) {
 					const doodle: Doodle = SEASON_DOODLES[doodles[season]];
 					const scale = Math.min(small ? 0.86 : 1.28, crossing * 0.0062);
 					const wide = 100 * scale;
@@ -113,11 +117,11 @@ export function mountMargin(root: HTMLElement, { doodles, still }: MarginOptions
 					across(from + direction * 90, forward ? start - 20 : start + wide + 20);
 					path.push(...place(doodle.line));
 					across((forward ? start + wide : start) + direction * 50, to - direction * 60);
-					path.push(to - direction * 22, crossing + 2, to - direction * 4, crossing + 14);
-					down(to, crossing + 34, height, index + 1);
 					doodle.extra?.forEach((points) => extra.push(place(points)));
 					doodle.dots?.forEach((point) => dots.push(place(point)));
-				}
+				} else across(from + direction * 90, to - direction * 60);
+				path.push(to - direction * 22, crossing + 2, to - direction * 4, crossing + 14);
+				down(to, crossing + 34, height, index + 1);
 			}
 
 			const svg = section.querySelector<SVGSVGElement>(':scope > .margin-line');
@@ -190,7 +194,9 @@ export function mountMargin(root: HTMLElement, { doodles, still }: MarginOptions
 		if (document.hidden || !parts.length) return;
 		const { top } = root.getBoundingClientRect();
 		if (top > innerHeight) return;
-		const goal = lengthAt(innerHeight * 0.76 - top);
+		let goal = lengthAt(innerHeight * 0.76 - top);
+		// The water is there as soon as the hills are in view
+		if (parts[0].crossing < innerHeight * 0.96 - top) goal = Math.max(goal, parts[0].crossTo);
 		if (goal > tip) {
 			if (goal - tip > 4200) tip = goal - 2600;
 			const pace = Math.max((goal - tip) * (1 - Math.exp(-dt * 2.6)), dt * 160);

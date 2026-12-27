@@ -1,0 +1,182 @@
+/* The album from far away: hills with a dab for every photograph, and the boat on the water below */
+.range {
+	--far: min(17svh, var(--need));
+	--boat: 78px;
+	/* From the foot of the hills to the line */
+	--shallows: 22px;
+	position: relative;
+}
+.water {
+	position: relative;
+	padding-bottom: calc(var(--shallows) + 22px);
+	cursor: pointer;
+	touch-action: pan-y;
+	user-select: none;
+	-webkit-user-select: none;
+}
+.water:focus-visible {
+	outline: none;
+}
+.range .far {
+	position: relative;
+	height: var(--far);
+}
+.range .far canvas {
+	position: absolute;
+	/* Its size on the page comes from its edges, whatever the number of its pixels */
+	width: calc(100% + 60px);
+	height: calc(100% + 60px);
+	pointer-events: none;
+}
+.rower {
+	position: absolute;
+	left: calc(var(--boat) / -2);
+	top: calc(var(--far) + var(--shallows) - var(--boat) * 0.47);
+	width: var(--boat);
+	cursor: grab;
+}
+.water:active .rower {
+	cursor: grabbing;
+}
+.rower img {
+	animation: bob 6s ease-in-out infinite;
+	transition: translate 0.7s cubic-bezier(0.25, 0.6, 0.3, 1);
+}
+.rower.ahead img {
+	scale: -1 1;
+}
+.rower.sailing img {
+	transition: none;
+}
+.water:focus-visible .rower img {
+	outline: 1.5px solid;
+	outline-offset: 3px;
+	border-radius: 4px;
+}
+.water .pen-rule {
+	position: absolute;
+	left: 0;
+	right: 0;
+	/* The line is in the middle of its box */
+	top: calc(var(--far) + var(--shallows) - 10px);
+}
+/* What hangs above the water is placed from the line up */
+.range .over {
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: var(--far);
+	z-index: 3;
+}
+.over svg {
+	position: absolute;
+	left: 0;
+	bottom: 0;
+	width: 1px;
+	height: 1px;
+	overflow: visible;
+	fill: var(--ink);
+	pointer-events: none;
+}
+.over .raised {
+	stroke: var(--ink);
+	stroke-width: 0.9px;
+}
+
+/* At the start of the album */
+.arrange {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 24px;
+}
+.arrange [aria-pressed='true'] {
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.26em;
+}
+.hills-of-photographs {
+	flex: 1 1 100%;
+	min-width: 0;
+}
+.sky {
+	/* On a phone no higher than a photograph as wide as the page */
+	--tall: min(28svh, 290px, (100vw - 2 * max(9vw, 44px)) / 1.5);
+	position: relative;
+	height: var(--tall);
+	margin: 12px 0 16px;
+}
+.sky .verse {
+	--size: calc(var(--tall) / 8.6);
+	right: 24px;
+	bottom: 0;
+}
+.sky .meaning {
+	left: auto;
+	right: calc(100% + 14px);
+	padding: 4px 10px;
+	text-align: right;
+	background: var(--paper);
+}
+/* The English of the verse lies on top of a photograph that stands beside it */
+.sky .verse:is(.on, :hover, :focus-within) {
+	z-index: 5;
+}
+.risen {
+	position: absolute;
+	transition: left 0.5s cubic-bezier(0.25, 0.6, 0.3, 1);
+}
+.risen img {
+	position: relative;
+	width: 100%;
+	height: 100%;
+	opacity: 0;
+	transition: opacity 0.7s;
+}
+.risen.loaded img {
+	opacity: 1;
+}
+.risen .pen-lines {
+	transition: opacity 0.7s 0.2s;
+}
+.risen.loaded .pen-lines {
+	opacity: 0;
+}
+.range nav,
+.range ul {
+	position: relative;
+	height: 44px;
+}
+.range :is(nav a, li) {
+	position: absolute;
+	transform: translateX(-50%);
+}
+.range li {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	height: 44px;
+	font: 400 21px/1 var(--hand);
+	white-space: nowrap;
+}
+.range li span {
+	font: 400 34px/1 var(--brush);
+}
+
+/* Below an open photograph */
+.photo-sheet .range {
+	--far: clamp(40px, 7svh, 60px);
+	--boat: 46px;
+	--shallows: 12px;
+	margin: 0 var(--side);
+}
+
+@media (max-width: 700px) {
+	.range {
+		--boat: 62px;
+	}
+	/* There the characters are enough */
+	.range li {
+		gap: 0;
+		font-size: 0;
+	}
+}

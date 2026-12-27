@@ -19,7 +19,7 @@
 .album .intro > p {
 	font: 400 21px/1.4 var(--hand);
 }
-.album .intro > nav {
+.album noscript > nav {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 0 24px;
@@ -133,6 +133,16 @@
 }
 .photo-row:nth-child(even) > :nth-child(2) {
 	margin-top: -5svh;
+}
+/* What a long season unfolds, as on a contact sheet */
+.photo-row.small {
+	flex-wrap: wrap;
+	justify-content: flex-start;
+	gap: 2.6svh max(2vw, 14px);
+}
+.photo-row.small > :nth-child(n) {
+	flex-shrink: 0;
+	margin-top: 0;
 }
 .print {
 	position: relative;

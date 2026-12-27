@@ -11,8 +11,15 @@
 	let {
 		id,
 		beyond = false,
-		covered = false
-	}: { id: string; beyond?: boolean; covered?: boolean } = $props();
+		covered = false,
+		pace = 2300
+	}: {
+		id: string;
+		beyond?: boolean;
+		covered?: boolean;
+		/** How long the brush takes, in milliseconds. */
+		pace?: number;
+	} = $props();
 	let canvas = $state<HTMLCanvasElement>();
 	let past = $state({ width: 0, height: 0, d: '' });
 
@@ -47,7 +54,7 @@
 			const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 			const start = performance.now();
 			const frame = (now: number) => {
-				if (strokes.to(still ? 1 : (now - start) / 2300)) request = requestAnimationFrame(frame);
+				if (strokes.to(still ? 1 : (now - start) / pace)) request = requestAnimationFrame(frame);
 			};
 			request = requestAnimationFrame(frame);
 		});

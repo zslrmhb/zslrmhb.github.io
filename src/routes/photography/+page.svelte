@@ -42,7 +42,7 @@
 </svelte:head>
 
 <main id="main" class="photography-page">
-	<Album standalone onphoto={(id) => photoSheet.open(id)}>
+	<Album standalone onphoto={(id, by) => photoSheet.open(id, by)}>
 		<details class="echoes" bind:open={echoesOpen}>
 			<summary class="text-link">Find visual echoes</summary>
 			{#if echoes}
