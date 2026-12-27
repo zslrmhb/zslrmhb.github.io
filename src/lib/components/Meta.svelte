@@ -23,7 +23,7 @@
 	<meta property="og:image:height" content="630" />
 	<meta
 		property="og:image:alt"
-		content="A yellow kayak on still water, with one pen line behind it"
+		content="A yellow kayak on still water, with one brush line behind it"
 	/>
 	<meta name="twitter:card" content="summary_large_image" />
 	<meta name="robots" content="max-image-preview:large" />

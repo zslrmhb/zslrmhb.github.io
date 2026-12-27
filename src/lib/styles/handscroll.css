@@ -56,7 +56,7 @@
 }
 .shore-start h1 span {
 	margin-left: 0.6em;
-	font: 400 0.92em/1 var(--pen);
+	font: 400 0.92em/1 var(--brush);
 	letter-spacing: 0.06em;
 	white-space: nowrap;
 }
@@ -136,7 +136,7 @@
 	bottom: calc(100% - var(--horizon) + 34px);
 }
 
-/* Photographs keep the shape they were taken in. The pen draws each one first and carries its lines past the edge */
+/* Photographs keep the shape they were taken in. The brush draws each one first and carries its lines past the edge */
 .handscroll .scene {
 	width: var(--picture-width);
 }

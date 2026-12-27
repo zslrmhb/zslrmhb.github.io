@@ -10,7 +10,7 @@
 	min-width: calc(1.1em + 16px);
 	margin: -6px -8px;
 	padding: 6px 8px;
-	font: 400 var(--size) / 1.1 var(--pen);
+	font: 400 var(--size) / 1.1 var(--brush);
 	text-align: start;
 }
 /* The words run down inside the button: some browsers cannot turn a button itself */

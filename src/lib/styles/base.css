@@ -1,15 +1,15 @@
-/* Paper, ink and the two hands. Everything on the site is drawn from these. */
+/* Paper, ink and a brush. Everything on the site is drawn from these. */
 
-/* One hand writes the Chinese, the other every title, label and note in the margin. All are subsets of
+/* One brush writes the Chinese, another every title, label and note in the margin. All are subsets of
    open fonts, with their licences beside them. README says how they were made. */
 @font-face {
-	font-family: 'Scroll Pen';
-	src: url('/scroll/font/scroll-pen.woff2') format('woff2');
+	font-family: 'Scroll Brush';
+	src: url('/scroll/font/scroll-brush.woff2') format('woff2');
 	font-display: swap;
 }
 @font-face {
-	font-family: 'Waiting for the Sunrise';
-	src: url('/scroll/font/waiting-for-the-sunrise.woff2') format('woff2');
+	font-family: 'Scroll Letters';
+	src: url('/scroll/font/scroll-letters.woff2') format('woff2');
 	font-display: swap;
 }
 /* Longer text */
@@ -42,8 +42,8 @@
 	color-scheme: light;
 	--ink: #28323a;
 	--paper: #f7f7f4;
-	--hand: 'Waiting for the Sunrise', 'Scroll Pen', 'Kaiti SC', KaiTi, cursive;
-	--pen: 'Scroll Pen', 'Iansui', 'Kaiti TC', 'Kaiti SC', KaiTi, serif;
+	--hand: 'Scroll Letters', 'Scroll Brush', 'Kaiti SC', KaiTi, cursive;
+	--brush: 'Scroll Brush', 'Kaiti TC', 'Kaiti SC', KaiTi, serif;
 	--body: Spectral, 'Songti SC', serif;
 	/* Used by visual echoes and the interactive experiments */
 	--muted: #525b61;
@@ -128,37 +128,29 @@ h3 {
 	text-underline-offset: 0.26em;
 }
 
-/* Pen lines in SVG */
-.pen-lines {
+/* What the brush draws: over a photograph on a canvas, elsewhere as a shape */
+.pen-lines,
+.brush-lines {
 	position: absolute;
 	inset: 0;
 	width: 100%;
 	height: 100%;
-	overflow: visible;
-	fill: none;
-	stroke: var(--ink);
-	stroke-width: 1.15px;
-	stroke-linecap: round;
-	stroke-linejoin: round;
-	stroke-dasharray: 1400;
 }
-.pen-lines path {
-	vector-effect: non-scaling-stroke;
-	animation: draw 2.6s cubic-bezier(0.3, 0.1, 0.4, 1) both;
+.brush-lines {
+	overflow: visible;
+	fill: var(--ink);
+	animation: brush 1.8s cubic-bezier(0.3, 0.1, 0.4, 1) both;
 }
 .pen-rule {
 	position: relative;
 	height: 20px;
 }
-.pen-rule .pen-lines {
-	stroke-width: 1.35px;
-}
-@keyframes draw {
+@keyframes brush {
 	from {
-		stroke-dashoffset: 1400;
+		clip-path: inset(-120px calc(100% + 120px) -120px -120px);
 	}
 	to {
-		stroke-dashoffset: 0;
+		clip-path: inset(-120px);
 	}
 }
 

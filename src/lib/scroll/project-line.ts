@@ -1,6 +1,6 @@
 import { doodleFor } from './doodles';
 import { clamp, ease, noise } from './math';
-import { Drawing, hand, INK_RGB, type Path } from './pen';
+import { dot, Drawing, hand, type Path } from './pen';
 
 /** Draws the line across a project's sheet, with the project's own drawing in it. Returns a stop function. */
 export function drawProject(
@@ -43,12 +43,8 @@ export function drawProject(
 			request = requestAnimationFrame(frame);
 			return;
 		}
-		context.fillStyle = `rgb(${INK_RGB})`;
-		for (const [dx, dy] of doodle.dots ?? []) {
-			context.beginPath();
-			context.arc(left + dx * scale, y - dy * scale, 2.6 + scale * 0.4, 0, 7);
-			context.fill();
-		}
+		for (const [dx, dy] of doodle.dots ?? [])
+			dot(context, left + dx * scale, y - dy * scale, 2.6 + scale * 0.4);
 	};
 	request = requestAnimationFrame(frame);
 	return () => cancelAnimationFrame(request);

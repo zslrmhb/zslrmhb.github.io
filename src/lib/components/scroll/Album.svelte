@@ -77,9 +77,7 @@
 <svelte:window onscroll={watch} />
 
 {#snippet marginLine()}
-	<svg class="margin-line" aria-hidden="true"
-		><path class="main" /><path class="extra" /><g class="dots" /></svg
-	>
+	<svg class="margin-line" aria-hidden="true"><g class="main" /><path class="extra" /></svg>
 {/snippet}
 
 <section class="album" id="photographs" aria-label="Photographs" bind:this={root}>

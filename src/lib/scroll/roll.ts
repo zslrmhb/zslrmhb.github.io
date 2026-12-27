@@ -2,7 +2,7 @@ import { BIRD, doodleFor } from './doodles';
 import ridgeAndCutouts from './ink/things.json';
 import { Line, type Stop } from './line';
 import { clamp, ease, mix, random, noise, step, TAU } from './math';
-import { Drawing, hand, INK_RGB, ink, reseed, type Path, type Stroke } from './pen';
+import { dot, Drawing, hand, INK_RGB, ink, reseed, type Path, type Stroke } from './pen';
 import { findPhoto, penDrawing, strokesOf } from './photos';
 import {
 	bridgeStop,
@@ -246,7 +246,7 @@ export function mountRoll(root: HTMLElement, options: RollOptions) {
 		scene.drawing = new Drawing(
 			context,
 			scaled(plan.strokes, scale / 1000).map((path) =>
-				hand(path, { width: 1.15, jitter: 0.5, step: 4 })
+				hand(path, { width: 0.95, jitter: 0.5, step: 4 })
 			)
 		);
 		if (scene.since !== undefined) scene.drawing.to(1);
@@ -270,7 +270,7 @@ export function mountRoll(root: HTMLElement, options: RollOptions) {
 		thing.drawing = new Drawing(
 			context,
 			scaled(INK[thing.name] ?? [], wide / 1000).map((path) =>
-				hand(path, { width: 1.1, jitter: 0.35, step: 3 })
+				hand(path, { width: 0.6, jitter: 0.35, step: 3 })
 			)
 		);
 		if (thing.since !== undefined) thing.drawing.to(1);
@@ -332,7 +332,7 @@ export function mountRoll(root: HTMLElement, options: RollOptions) {
 		float.drawing = new Drawing(
 			context,
 			scaled(INK.boat, float.width / 1000).map((path) =>
-				hand(path, { width: 1.15, jitter: 0.35, step: 3 })
+				hand(path, { width: 0.5, jitter: 0.35, step: 3 })
 			)
 		);
 		if (started) {
@@ -349,7 +349,7 @@ export function mountRoll(root: HTMLElement, options: RollOptions) {
 	/** The far side: the same photograph twice, once drawn and once real, one exactly over the other. */
 	function layBeyond() {
 		beyond.rim = scaled(INK.sky, gate.radius / 1000).map((path) =>
-			hand(path, { width: 1.05, jitter: 0.3, step: 3 })
+			hand(path, { width: 0.8, jitter: 0.3, step: 3 })
 		);
 		beyond.rimPoints = beyond.rim.reduce((sum, stroke) => sum + stroke.count, 0);
 		far.sky.style.width = `${2 * gate.radius * SKYLIGHT_HALF_WIDTH}px`;
@@ -373,7 +373,7 @@ export function mountRoll(root: HTMLElement, options: RollOptions) {
 			beyond.drawing = new Drawing(
 				context,
 				scaled(paths, beyond.width / 1000).map((path) =>
-					hand(path, { width: 1.5, jitter: 0.5, step: 7 })
+					hand(path, { width: 1.2, jitter: 0.5, step: 7 })
 				)
 			);
 			painted = '';
@@ -595,10 +595,7 @@ export function mountRoll(root: HTMLElement, options: RollOptions) {
 		for (const part of line.parts) {
 			if (part.kind === 'dot') {
 				if (part.x + part.radius < from || part.x - part.radius > to || part.from > tip) continue;
-				paper.fillStyle = `rgba(${INK_RGB},${alpha})`;
-				paper.beginPath();
-				paper.arc(part.x, part.y, part.radius, 0, 7);
-				paper.fill();
+				dot(paper, part.x, part.y, part.radius, alpha);
 				continue;
 			}
 			const { stroke } = part;
@@ -637,7 +634,7 @@ export function mountRoll(root: HTMLElement, options: RollOptions) {
 		const y = float.y + float.width * 0.008 + bob;
 		const wake = hand(
 			smooth([x, y], [mix(x, width, 0.45), y + 2], [mix(x, width, 0.55), line.y], [width, line.y]),
-			{ jitter: 0.7 }
+			{ width: 2.4, end: 1.35, jitter: 0.7, taper: false, dry: 0.7 }
 		);
 		const share = clamp((tip - float.x) / (width - float.x));
 		ink(paper, wake, 0, Math.ceil(share * wake.count), alpha);
@@ -671,12 +668,7 @@ export function mountRoll(root: HTMLElement, options: RollOptions) {
 		paper.rotate(-bird.height * 0.12 * (bird.mirrored ? -1 : 1));
 		for (const stroke of bird.strokes)
 			ink(paper, stroke, 0, Math.ceil(share * stroke.count), alpha);
-		if (share > 0.9) {
-			paper.fillStyle = `rgba(${INK_RGB},${alpha})`;
-			paper.beginPath();
-			paper.arc(bird.eye[0], bird.eye[1], 1.15, 0, 7);
-			paper.fill();
-		}
+		if (share > 0.9) dot(paper, bird.eye[0], bird.eye[1], 1.15, alpha);
 		paper.restore();
 	}
 

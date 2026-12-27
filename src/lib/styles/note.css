@@ -289,13 +289,11 @@
 		width: 100%;
 		height: 100%;
 		overflow: visible;
-		fill: none;
-		stroke: var(--ink);
-		stroke-width: 1.2px;
-		stroke-linecap: round;
+		fill: var(--ink);
 	}
 	.toc i.on svg {
-		stroke-width: 1.8px;
+		stroke: var(--ink);
+		stroke-width: 0.7px;
 	}
 	.toc i path {
 		vector-effect: non-scaling-stroke;

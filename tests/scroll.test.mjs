@@ -85,7 +85,7 @@ test('a title without a drawing always makes the same one, on the line', () => {
 	}
 });
 
-test('the pen font has every character of the classical lines', async () => {
+test('the brush font has every character of the classical lines', async () => {
 	const characters = new Set((await readFile('static/scroll/font/characters.txt', 'utf8')).trim());
 	const sayings = [
 		NAME,

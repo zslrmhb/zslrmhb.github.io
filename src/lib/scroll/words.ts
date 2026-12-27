@@ -4,8 +4,8 @@ import type { SeasonDoodle } from './doodles.ts';
 /**
  * The Chinese on this site: a name, and classical lines, each with its English one tap away. Every
  * line has been checked against its source, and a verse belongs to the season it stands in.
- * The pen font holds only the characters used in this file. After adding new ones, run
- * `npm run font:pen` (see README).
+ * The brush font holds only the characters used in this file. After adding new ones, run
+ * `npm run font:brush` (see README).
  */
 export type Saying = { text: string; meaning: string; source?: string; by?: string };
 

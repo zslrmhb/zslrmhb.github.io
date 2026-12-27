@@ -35,29 +35,14 @@
 	width: 100%;
 	height: 100%;
 	overflow: visible;
-	fill: none;
-	stroke: var(--ink);
-	stroke-width: 1.35;
-	stroke-linecap: round;
-	stroke-linejoin: round;
+	fill: var(--ink);
 	pointer-events: none;
 }
 .margin-line .extra {
-	stroke-width: 1.15;
-	stroke-dasharray: 420;
-	stroke-dashoffset: 420;
-	transition: stroke-dashoffset 1.6s ease-out;
+	opacity: 0;
+	transition: opacity 1.2s 0.2s;
 }
 .margin-line.on .extra {
-	stroke-dashoffset: 0;
-}
-.margin-line .dots {
-	fill: var(--ink);
-	stroke: none;
-	opacity: 0;
-	transition: opacity 0.8s 1s;
-}
-.margin-line.on .dots {
 	opacity: 1;
 }
 
@@ -171,9 +156,6 @@
 }
 .print.seen img {
 	--reveal: 145%;
-}
-.print .beyond {
-	stroke-width: 1.35px;
 }
 .print:focus-visible {
 	outline-width: 2px;
