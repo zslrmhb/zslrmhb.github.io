@@ -37,7 +37,7 @@ The name, the classical lines, their English and the season names are in `src/li
 All of them are open fonts, cut down to what the site uses and served from `static/scroll/font`, so that no page waits for another server. Their licences lie beside them.
 
 - Scroll Brush writes the Chinese. It is the brush writing of Aoyagi Kouzan (青柳衡山), from the open font Bakudai, with brackets that lie down where the words run down.
-- Scroll Letters writes the English titles, labels and notes in the margin. These are the Latin letters of the brush font Liu Jian Mao Cao; a few that were hard to read are replaced by plainer ones from the same font.
+- Scroll Letters writes the English titles, labels and notes in the margin. These are the Latin letters of the same font, upright and separate like Chinese regular script (楷書), with their weight and spacing evened out.
 - Spectral is for longer text. The first two are made by `npm run font:brush`; this one was cut from the files at [google/fonts](https://github.com/google/fonts/tree/main/ofl/spectral) with `pyftsubset`, for Latin letters.
 
 ### Tab icon and share picture

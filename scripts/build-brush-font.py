@@ -1,41 +1,75 @@
 #!/usr/bin/env python3
 """Rebuild the brush fonts after adding Chinese characters to src/lib/scroll/words.ts.
 
+Both are cut from Bakudai, so the Chinese and the English are written with the same brush.
+
 - scroll-brush.woff2 has the Chinese: only the characters in words.ts, 50 KB instead of 14 MB.
-- scroll-letters.woff2 has the English, with five letters replaced that were hard to read.
+- scroll-letters.woff2 has the English: the upright letters of the same font. There each one fills a
+  cell of the same width; here it gets the room it needs.
 
 1. Download these open fonts:
-   Bakudai-Regular.ttf       https://github.com/max32002/bakudaifont
-   the Kouzan brush font     https://opentype.jp/freemouhitufont.htm (Bakudai is made from it)
-   LiuJianMaoCao-Regular.ttf https://fonts.google.com/specimen/Liu+Jian+Mao+Cao
+   Bakudai               https://github.com/max32002/bakudaifont (ExtraLight, Light, Regular, Medium)
+   the Kouzan brush font https://opentype.jp/freemouhitufont.htm (Bakudai is made from it)
 2. python3 -m pip install fonttools brotli
-3. npm run font:brush -- Bakudai-Regular.ttf Kouzan.ttf LiuJianMaoCao-Regular.ttf
+3. npm run font:brush -- folder-with-Bakudai Kouzan.ttf
 
 Bakudai's licence asks that changed versions carry another name, so these are called Scroll Brush and
-Scroll Letters. The licences are in static/scroll/font.
+Scroll Letters. The licence is in static/scroll/font.
 """
 
 import re
 import sys
+import unicodedata
 from pathlib import Path
 
 from fontTools import subset
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
+from fontTools.pens.basePen import BasePen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
-from fontTools.ttLib.tables._g_l_y_f import GlyphCoordinates
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "static/scroll/font"
 LICENCE = "SIL Open Font License, Version 1.1. http://scripts.sil.org/OFL"
-LETTERS = [*range(0x20, 0x7F), *range(0xA0, 0x250), *range(0x2010, 0x2027), 0x20AC, 0x2212]
+
+SMALL = "abcdefghijklmnopqrstuvwxyz"
+CAPITALS = SMALL.upper()
+FIGURES = "0123456789"
+OTHERS = "ßæœøÆŒØ!\"#$%&'()*+,-./:;<=>?@[\\]_{|}·×÷°…‘’“”–—−€"
+# Some letters were pressed harder than others. Taking these from a lighter or a heavier weight makes a
+# word look written in one go. The rest are Regular.
+WEIGHTS = {"ExtraLight": "qCHOPZ!:;", "Light": "biBEIL.,-–—−+", "Medium": "mrtwyzMTUWX0467?/()"}
+# The letters are tall and narrow to fill their cells. These make them a little wider and lower.
+WIDTH, HEIGHT = 1.12, 0.93
+# Signs that stand differently in English: taken from, times as wide, times as high, moved up (in ems).
+# The font's own dashes are ruled lines, so all of them are made from the brushed hyphen.
+SIGNS = {
+    ",": (",", 1.15, 1.45, -0.085),
+    ":": (":", 1, 1, -0.13),
+    ";": (";", 1, 1, -0.09),
+    "…": ("…", 1, 1, -0.335),
+    "·": ("·", 0.72, 0.72, 0.085),
+    "×": ("×", 0.72, 0.72, 0.07),
+    "-": ("-", 0.7, 1, -0.09),
+    "−": ("-", 1, 1, -0.04),
+    "–": ("-", 1.15, 1, -0.04),
+    "—": ("-", 2.1, 1, -0.07),
+    "´": ("´", 0.6, 1, 0),
+    "ˆ": ("ˆ", 0.6, 1, 0),
+    "ˇ": ("ˆ", 0.6, -1, 0),
+    "˜": ("˜", 0.65, 1, 0),
+    "¨": ("¨", 0.6, 1, 0),
+}
+# Which of his marks stands for which accent in Unicode
+ACCENTS = {"\u0300": "`", "\u0301": "´", "\u0302": "ˆ", "\u0303": "˜"}
+ACCENTS |= {"\u0308": "¨", "\u030a": "°", "\u030c": "ˇ", "\u0327": "¸"}
 
 
-def cut(font, characters, features=()):
+def cut(font, characters):
     options = subset.Options()
     options.name_IDs = [0, 1, 2, 3, 4, 5, 6, 13, 14]
-    options.layout_features = list(features)
+    options.layout_features = []
     options.notdef_outline = True
     options.hinting = False
     options.drop_tables += ["FFTM"]
@@ -108,38 +142,144 @@ def chinese(path, original_path):
     return len(characters)
 
 
-def english(path):
-    font = TTFont(path)
-    cut(font, LETTERS, ["kern", "liga", "mark"])
-    # Some of its letters are hard to tell: x looks like p, y like z, F like 7. The same hand has plainer ones.
-    # The sign for “times” does for x, a small Y for y, a large z for Z.
-    for given, taken, scale, x, y, advance in [
-        ("x", "×", 1.12, -34, -48, 420),
-        ("X", "×", 1.55, -54, -44, 580),
-        ("y", "Y", 0.87, 0, -59, 440),
-        ("Z", "z", 1.3, -10, 21, 650),
-    ]:
-        put(font, given, draw(font, taken, (scale, 0, 0, scale, x, y)), advance)
-    # And F is E without its lowest stroke
-    e = font["glyf"][font.getBestCmap()[ord("E")]]
-    points = [(*point, flag & 1) for point, flag in zip(e.coordinates, e.flags)]
-    stem = points[3 : points.index((70, 32, 1)) + 1]
-    outline = [(30, -60, 1), (20, 0, 0), *stem, (69, -20, 0), (61, -66, 1), (44, -86, 0)]
-    f = TTGlyphPen(None).glyph()
-    f.numberOfContours = 1
-    f.coordinates = GlyphCoordinates([(x, y) for x, y, _ in outline])
-    f.flags = bytearray(on for _, _, on in outline)
-    f.endPtsOfContours = [len(outline) - 1]
-    f.program = e.program
-    put(font, "F", f, font["hmtx"][font.getBestCmap()[ord("E")]][0])
+class Edges(BasePen):
+    """How far a glyph reaches left and right, in slices of a fiftieth of an em"""
+
+    def __init__(self, em):
+        super().__init__(None)
+        self.slice, self.left, self.right = em / 50, {}, {}
+
+    def _moveTo(self, _):
+        pass
+
+    def _lineTo(self, end):
+        self.mark(self._getCurrentPoint(), end)
+
+    def _curveToOne(self, a, b, end):
+        start = self._getCurrentPoint()
+        middle = tuple((p + 3 * q + 3 * r + s) / 8 for p, q, r, s in zip(start, a, b, end))
+        self.mark(start, middle)
+        self.mark(middle, end)
+
+    def mark(self, start, end):
+        steps = int(abs(end[1] - start[1]) / self.slice * 2) + 1
+        for i in range(steps + 1):
+            x, y = (p + (q - p) * i / steps for p, q in zip(start, end))
+            at = round(y / self.slice)
+            self.left[at] = min(self.left.get(at, x), x)
+            self.right[at] = max(self.right.get(at, x), x)
+
+
+def average(numbers):
+    numbers = list(numbers)
+    return sum(numbers) / len(numbers)
+
+
+def set_letters(font):
+    """Give every letter its own width, then move pairs such as To and AV closer together."""
+    em, known = font["head"].unitsPerEm, font.getBestCmap()
+    glyphs = {chr(code): font["glyf"][name] for code, name in known.items() if code not in (0x20, 0xA0)}
+    letters = SMALL + CAPITALS + FIGURES
+    edges = {}
+
+    def body(*characters):
+        """The slices that all these letters fill, from the line up. Those without a tall stem stop low."""
+        return range(1, 21 if set(characters) & set("acegmnopqrsuvwxyz") else 32)
+
+    for character, glyph in glyphs.items():
+        base = unicodedata.normalize("NFD", character)[0]
+        edge = Edges(em)
+        glyph.draw(edge, font["glyf"])
+        left = right = (0.08 if character in "–—−" else 0.05) * em
+        if base in letters:
+            # White inside a letter's outline, as beside r or L, counts as room; past a point it does not
+            deep = 0.13 * em
+            inside = [min(deep, edge.left.get(at, 9 * em) - glyph.xMin) for at in body(base)]
+            left = max(0.07 * em - average(inside), 0.012 * em)
+            inside = [min(deep, glyph.xMax - edge.right.get(at, -9 * em)) for at in body(base)]
+            right = max(0.07 * em - average(inside), 0.012 * em)
+        move, width = round(left - glyph.xMin), round(left + glyph.xMax - glyph.xMin + right)
+        glyph.coordinates.translate((move, 0))
+        put(font, character, glyph, width)
+        before = {at: width - x - move for at, x in edge.right.items()}
+        edges[character] = {at: x + move for at, x in edge.left.items()}, before
+    for space in " \u00a0":
+        font["hmtx"][known[ord(space)]] = (round(0.27 * em), 0)
+
+    def white(a, b):
+        """The white between two letters: on average, and where they come closest"""
+        after, before = edges[b][0], edges[a][1]
+        near = {}
+        for at in range(-8, 40):
+            sides = [[side[i] for i in (at - 1, at, at + 1) if i in side] for side in (before, after)]
+            near[at] = min(sides[0]) + min(sides[1]) if all(sides) else em
+        return average(min(near[at], 0.17 * em) for at in body(a, b)), min(near.values())
+
+    even = average(white(a, b)[0] for a in "nohe" for b in "nohe")
+    pairs = []
+    for a in letters:
+        for b in letters:
+            room, closest = white(a, b)
+            move = 0.75 * (even - room)
+            move = max(min(move, 0.04 * em), -0.13 * em, min(0, 0.035 * em - closest))
+            if abs(move) > 0.012 * em:
+                pairs.append((a, b, move))
+    pairs += [(a, b, -0.05 * em) for a in "TFPVWYrfvwy" for b in ".,"]
+    rules = " ".join(f"pos {known[ord(a)]} {known[ord(b)]} {round(move)};" for a, b, move in pairs)
+    addOpenTypeFeaturesFromString(font, f"feature kern {{ {rules} }} kern;")
+
+
+def add_accent(font, letter, mark, below):
+    """The letter with a mark over the middle of it, or under it"""
+    table, em, pen = font["glyf"], font["head"].unitsPerEm, TTGlyphPen(None)
+    letter.recalcBounds(table)
+    mark.recalcBounds(table)
+    x = (letter.xMin + letter.xMax - mark.xMin - mark.xMax) / 2
+    y = 0.02 * em - mark.yMax if below else letter.yMax + 0.05 * em - mark.yMin
+    letter.draw(pen, table)
+    mark.draw(TransformPen(pen, (1, 0, 0, 1, x, y)), table)
+    return pen.glyph()
+
+
+def english(folder):
+    weights = {name: TTFont(Path(folder) / f"Bakudai-{name}.ttf") for name in [*WEIGHTS, "Regular"]}
+    weight = {c: weights[name] for name, characters in WEIGHTS.items() for c in characters}
+    font = weights["Regular"]
+    em, known = font["head"].unitsPerEm, font.getBestCmap()
+
+    def write(character):
+        source, wide, high, up = SIGNS.get(character, (character, 1, 1, 0))
+        change = (WIDTH * wide, 0, 0, HEIGHT * high, 0, up * em)
+        return draw(weight.get(character, font), source, change)
+
+    glyphs = {c: write(c) for c in SMALL + CAPITALS + FIGURES + OTHERS if ord(c) in known}
+    marks = {accent: write(c) for accent, c in ACCENTS.items()}
+    for code in range(0xC0, 0x180):
+        base, *accent = unicodedata.normalize("NFD", chr(code))
+        if code in known and len(accent) == 1 and accent[0] in marks:
+            letter = write({"i": "ı", "j": "ȷ"}.get(base, base))
+            glyphs[chr(code)] = add_accent(font, letter, marks[accent[0]], accent[0] == "\u0327")
+    for character, glyph in glyphs.items():
+        put(font, character, glyph)
+    cut(font, [0x20, 0xA0, *map(ord, glyphs)])
+    for table in ("vhea", "vmtx"):
+        del font[table]
+    set_letters(font)
+
+    lines, metrics = font["hhea"], font["OS/2"]
+    lines.ascent, lines.descent, lines.lineGap = round(0.88 * em), round(-0.12 * em), 0
+    metrics.sTypoAscender, metrics.sTypoDescender, metrics.sTypoLineGap = lines.ascent, lines.descent, 0
+    metrics.usWinAscent, metrics.usWinDescent = em, round(0.3 * em)
     save(font, "Scroll Letters")
-    return len(font.getBestCmap())
+    return len(glyphs)
 
 
 def main():
-    if len(sys.argv) != 4:
+    if len(sys.argv) != 3:
         sys.exit(__doc__)
-    print(f"{chinese(*sys.argv[1:3])} Chinese characters, {english(sys.argv[3])} letters and signs")
+    folder, original = sys.argv[1:]
+    count = chinese(Path(folder) / "Bakudai-Regular.ttf", original)
+    print(f"{count} Chinese characters, {english(folder)} letters and signs")
 
 
 if __name__ == "__main__":

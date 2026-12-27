@@ -1,7 +1,7 @@
 /* Paper, ink and a brush. Everything on the site is drawn from these. */
 
-/* One brush writes the Chinese, another every title, label and note in the margin. All are subsets of
-   open fonts, with their licences beside them. README says how they were made. */
+/* The same brush writes the Chinese and every English title, label and note in the margin. All fonts are
+   subsets of open ones, with their licences beside them. README says how they were made. */
 @font-face {
 	font-family: 'Scroll Brush';
 	src: url('/scroll/font/scroll-brush.woff2') format('woff2');
