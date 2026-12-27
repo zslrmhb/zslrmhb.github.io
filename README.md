@@ -30,14 +30,14 @@ The drawing step needs `cwebp` and `dwebp` (`brew install webp`) and Node 22.18 
 
 ### Chinese lines
 
-The classical lines, their English and the season names are in `src/lib/scroll/words.ts`. Seasons get their names from the oldest one up, so a new season never renames an old one. The pen font holds only the characters used there. After adding new ones, run `npm run font:pen -- <font.ttf>`; `scripts/build-pen-font.py` says where to get the font. A test fails if a character is missing.
+The name, the classical lines, their English and the season names are in `src/lib/scroll/words.ts`. Seasons get their names from the oldest one up, so a new season never renames an old one. The pen font holds only the characters used there. After adding new ones, run `npm run font:pen -- <font.ttf>`; `scripts/build-pen-font.py` says where to get the font. A test fails if a character is missing.
 
 ### Typefaces
 
 All of them are open fonts, cut down to what the site uses and served from `static/scroll/font`, so that no page waits for another server. Their licences lie beside them.
 
-- Scroll Pen and Scroll Hand are the Chinese and the letters of one handwriting font, Chenyuluoyan. `npm run font:pen` makes both. It leaves out the font’s own hinting, which is faulty: browsers that run it draw no characters at all.
-- Long Cang is only for 缪鸿彬, because the pen has no 缪 and no 鸿.
+- Scroll Pen writes the Chinese. It is cut from the handwriting font Chenyuluoyan by `npm run font:pen`, which leaves out the font’s own hinting. That is faulty: browsers that run it draw no characters at all.
+- Waiting for the Sunrise writes the English titles, labels and notes in the margin.
 - Spectral is for longer text. It was cut from the files at [google/fonts](https://github.com/google/fonts/tree/main/ofl/spectral) with `pyftsubset`, for Latin letters.
 
 ### Tab icon and share picture

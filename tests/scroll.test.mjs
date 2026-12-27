@@ -5,7 +5,7 @@ import { readingLine } from '../src/lib/blog/toc.ts';
 import { groupSeasons, layRows, seasonMenu } from '../src/lib/scroll/album.ts';
 import { endOf, formatMonth, formatSpan, seasonOf, yearOf } from '../src/lib/scroll/dates.ts';
 import { DOODLES, figure } from '../src/lib/scroll/doodles.ts';
-import { QUOTE, SEASONS, WORDS } from '../src/lib/scroll/words.ts';
+import { NAME, QUOTE, SEASONS, WORDS } from '../src/lib/scroll/words.ts';
 
 const photo = (id, date) => ({ id, alt: '', date, ratio: 1.5, trimmed: false, post: '' });
 const many = (count, date) => Array.from({ length: count }, (_, i) => photo(`${date}-${i}`, date));
@@ -88,6 +88,7 @@ test('a title without a drawing always makes the same one, on the line', () => {
 test('the pen font has every character of the classical lines', async () => {
 	const characters = new Set((await readFile('static/scroll/font/characters.txt', 'utf8')).trim());
 	const sayings = [
+		NAME,
 		...Object.values(WORDS),
 		QUOTE,
 		{ text: QUOTE.by },

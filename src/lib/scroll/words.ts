@@ -2,12 +2,15 @@ import type { SeasonName } from './dates.ts';
 import type { SeasonDoodle } from './doodles.ts';
 
 /**
- * The Chinese on this site: classical lines, each with its English one tap away. Every line has been
- * checked against its source, and a verse belongs to the season it stands in.
+ * The Chinese on this site: a name, and classical lines, each with its English one tap away. Every
+ * line has been checked against its source, and a verse belongs to the season it stands in.
  * The pen font holds only the characters used in this file. After adding new ones, run
  * `npm run font:pen` (see README).
  */
 export type Saying = { text: string; meaning: string; source?: string; by?: string };
+
+/** Hongbin’s own choice: the name in Traditional characters, like every other line. */
+export const NAME = { text: '繆鴻彬' };
 
 export const WORDS = {
 	about: { text: '觀己', meaning: 'Looking at oneself.' },

@@ -1,21 +1,15 @@
-/* Paper, ink and one pen. Everything on the site is drawn from these. */
+/* Paper, ink and the two hands. Everything on the site is drawn from these. */
 
-/* The pen writes both languages: the Chinese lines, and every title, label and note in the margin.
-   All are subsets of open fonts, with their licences beside them. README says how they were made. */
+/* One hand writes the Chinese, the other every title, label and note in the margin. All are subsets of
+   open fonts, with their licences beside them. README says how they were made. */
 @font-face {
 	font-family: 'Scroll Pen';
 	src: url('/scroll/font/scroll-pen.woff2') format('woff2');
 	font-display: swap;
 }
 @font-face {
-	font-family: 'Scroll Hand';
-	src: url('/scroll/font/scroll-hand.woff2') format('woff2');
-	font-display: swap;
-}
-/* Only for 缪鸿彬: the pen has no 缪 and no 鸿 */
-@font-face {
-	font-family: 'Long Cang';
-	src: url('/scroll/font/long-cang-name.woff2') format('woff2');
+	font-family: 'Waiting for the Sunrise';
+	src: url('/scroll/font/waiting-for-the-sunrise.woff2') format('woff2');
 	font-display: swap;
 }
 /* Longer text */
@@ -48,9 +42,8 @@
 	color-scheme: light;
 	--ink: #28323a;
 	--paper: #f7f7f4;
-	--hand: 'Scroll Hand', 'Scroll Pen', 'Kaiti SC', KaiTi, cursive;
+	--hand: 'Waiting for the Sunrise', 'Scroll Pen', 'Kaiti SC', KaiTi, cursive;
 	--pen: 'Scroll Pen', 'Iansui', 'Kaiti TC', 'Kaiti SC', KaiTi, serif;
-	--name: 'Long Cang', 'Kaiti SC', KaiTi, cursive;
 	--body: Spectral, 'Songti SC', serif;
 	/* Used by visual echoes and the interactive experiments */
 	--muted: #525b61;
