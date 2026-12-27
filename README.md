@@ -11,7 +11,7 @@ Everything on the scroll comes from data, and the line makes room for it.
 | A project         | One entry in `src/lib/data/projects.ts`. `video`, `image` and `pen` are optional; without a `pen` drawing the title makes its own, always the same one. |
 | A job or a school | One entry in `src/lib/data/experience.ts` or `education.ts`.                                                                                            |
 | A note            | `src/content/<slug>.md`, see below. Its contents list is made from the `##` and `###` headings.                                                         |
-| A photograph      | Post it on Instagram. The weekly job fetches it, draws it and puts it in its season.                                                                    |
+| A photograph      | Post it on Instagram. The weekly job fetches it, draws it, and puts it in its season and on the hills.                                                  |
 
 Lists sort themselves, newest first. `PLACES` in `src/lib/scroll/content.ts` sets how many entries each list shows on the scroll; the rest open from “All”. `SCENES` in the same file sets which photograph stands beside which part, by Instagram id.
 
@@ -23,10 +23,14 @@ npm run photos:draw             # drawings only, for photos that have none yet
 npm run photos:draw -- --all    # every drawing again, after changing src/lib/scroll/trace.js
 ```
 
-The drawing step needs `cwebp` and `dwebp` (`brew install webp`) and Node 22.18 or newer. It trims the borders some camera apps add, traces the edges and the horizon, and writes `src/data/album.json` and `static/scroll/`. Two files are for corrections by hand:
+The drawing step needs `cwebp` and `dwebp` (`brew install webp`) and Node 22.18 or newer. It trims the borders some camera apps add, traces the edges and the horizon, picks the one colour that stands for the photograph from far away, and writes `src/data/album.json` and `static/scroll/`. A `colour` changed by hand in `album.json` stays as it is. Two more files are for corrections by hand:
 
 - `src/data/photo-frame.json`: the picture inside its border as `[left, top, right, bottom]`, from 0 to 1, for a photo the program trims wrongly;
 - `src/data/photo-alt.json`: a description to use instead of the Instagram caption.
+
+### The hills
+
+The album begins with all of its photographs at once, as hills: one dab of the brush for each, in its own colour. `src/lib/scroll/range.ts` piles them up and makes the dabs smaller as the album grows, so the hills always fit into one screen; it was tried with 2,000. Every season is a hill. When seasons would get too narrow, every year is one instead (`hillsOn` in `photos.ts`). The five colours they can also be sorted by are `COLOURS` in `words.ts`, and `colourOf` in `album.ts` decides which photograph belongs to which.
 
 ### Chinese lines
 
@@ -47,7 +51,7 @@ The browser tab shows `static/scroll/icon.svg` (with two PNG copies for browsers
 ## Where the design lives
 
 - `src/lib/components/scroll`: the handscroll, the album, and the sheets that open over them;
-- `src/lib/scroll`: the brush (`pen.ts`), the moving paper (`roll.ts`), the line beside the album (`margin.ts`), the drawing program (`trace.js`) and small drawings (`doodles.ts`);
+- `src/lib/scroll`: the brush (`pen.ts`), the moving paper (`roll.ts`), the line beside the album (`margin.ts`), the drawing program (`trace.js`), the hills (`range.ts`) and small drawings (`doodles.ts`);
 - `src/lib/styles`: one stylesheet for each part. Colours and typefaces are at the top of `base.css`.
 
 `DESIGN.md` describes the choices behind it.

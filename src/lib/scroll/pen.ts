@@ -36,7 +36,7 @@ type HandOptions = {
 };
 
 /** What can be drawn on: a canvas, or the outline of an SVG path. */
-type Surface = Pick<CanvasPath, 'moveTo' | 'lineTo' | 'closePath'>;
+export type Surface = Pick<CanvasPath, 'moveTo' | 'lineTo' | 'closePath'>;
 
 export const INK_RGB = '40,50,58';
 const SPREAD = 2;
@@ -302,7 +302,7 @@ export function dot(
 }
 
 /** The same marks as the outline of an SVG path, to be filled. */
-class Outline implements Surface {
+export class Outline implements Surface {
 	d = '';
 	moveTo(x: number, y: number) {
 		this.d += `M${x.toFixed(2)} ${y.toFixed(2)}`;

@@ -1,5 +1,12 @@
 import list from '../../data/album.json';
-import { smallPhoto, type AlbumPhoto } from './album';
+import {
+	groupColours,
+	groupSeasons,
+	groupYears,
+	smallPhoto,
+	type AlbumPhoto,
+	type PhotoGroup
+} from './album';
 import { seasonOf } from './dates';
 import type { PenDrawing } from './trace.js';
 
@@ -7,6 +14,17 @@ import type { PenDrawing } from './trace.js';
 export const PHOTOS: AlbumPhoto[] = list;
 const byId = new Map(PHOTOS.map((photo) => [photo.id, photo]));
 export const findPhoto = (id: string) => byId.get(id);
+
+const season = groupSeasons(PHOTOS);
+export const HILLS = { season, year: groupYears(season), colour: groupColours(PHOTOS) };
+
+/** The ways in which the reader can pile up the hills, and so the ways to go through the album. */
+export type Arrangement = 'season' | 'colour';
+/** With less room than this a season would be a spike and not a hill. */
+const NARROWEST = 60;
+/** The hills for a line of this width: one for every season, or for every year once there are too many. */
+export const hillsOn = (width: number, by: Arrangement): PhotoGroup[] =>
+	by === 'season' && width < HILLS.season.length * NARROWEST ? HILLS.year : HILLS[by];
 
 type Drawings = Record<string, PenDrawing>;
 const files = new Map<string, Promise<Drawings>>();

@@ -2,14 +2,15 @@
 	import { onMount, tick } from 'svelte';
 	import { page } from '$app/state';
 	import { PERSONAL_INFO } from '$lib/data/personal_info';
-	import { albumIntroduction } from '$lib/data/landing';
-	import { groupSeasons, layRows, seasonMenu } from '$lib/scroll/album';
+	import { albumIntroduction, hillsIntroduction } from '$lib/data/landing';
+	import { layRows, seasonMenu } from '$lib/scroll/album';
 	import { followHash, header } from '$lib/scroll/header.svelte';
 	import { mountMargin } from '$lib/scroll/margin';
-	import { findPhoto, PHOTOS } from '$lib/scroll/photos';
+	import { findPhoto, HILLS, type Arrangement } from '$lib/scroll/photos';
 	import { unfolded } from '$lib/scroll/unfolded.svelte';
 	import { WORDS } from '$lib/scroll/words';
 	import AlbumPrint from './AlbumPrint.svelte';
+	import AlbumRange from './AlbumRange.svelte';
 	import Saying from './Saying.svelte';
 	import type { Snippet } from 'svelte';
 
@@ -18,7 +19,7 @@
 		standalone = false,
 		children
 	}: {
-		onphoto: (id: string) => void;
+		onphoto: (id: string, by?: Arrangement) => void;
 		/** On its own page the album carries the page's title. */
 		standalone?: boolean;
 		children?: Snippet;
@@ -26,7 +27,7 @@
 
 	const MOON = '17872098144435420';
 	const { GitHub, LinkedIn } = PERSONAL_INFO.contact.social;
-	const seasons = groupSeasons(PHOTOS);
+	const seasons = HILLS.season;
 	const menu = seasonMenu(seasons);
 	/** The last season ends on the right, where the boat's wake begins. */
 	const goesBack = (index: number) => (index % 2 === 0) === (seasons.length % 2 === 0);
@@ -85,12 +86,15 @@
 		<svelte:element this={standalone ? 'h1' : 'h2'} class="title">
 			<Saying saying={WORDS.photographs} />Photographs
 		</svelte:element>
-		<p>{albumIntroduction}</p>
-		<nav aria-label="Seasons">
-			{#each menu as { key, label } (key)}
-				<a class="text-link" href="#season-{key}" onclick={followHash}>{label}</a>
-			{/each}
-		</nav>
+		<p>{albumIntroduction} <span class="of-hills">{hillsIntroduction}</span></p>
+		<AlbumRange {onphoto} />
+		<noscript>
+			<nav aria-label="Seasons">
+				{#each menu as { key, label } (key)}
+					<a class="text-link" href="#season-{key}">{label}</a>
+				{/each}
+			</nav>
+		</noscript>
 		{@render children?.()}
 		{@render marginLine()}
 	</div>
@@ -109,9 +113,14 @@
 			<Saying saying={season.verse} class="verse" />
 			<div class="rows">
 				{#each rows as row, i (i)}
-					<div class="photo-row">
+					<div class="photo-row" class:small={row.small}>
 						{#each row.photos as photo (photo.id)}
-							<AlbumPrint {photo} height={row.height} onopen={() => onphoto(photo.id)} />
+							<AlbumPrint
+								{photo}
+								height={row.height}
+								small={row.small}
+								onopen={() => onphoto(photo.id)}
+							/>
 						{/each}
 					</div>
 				{/each}

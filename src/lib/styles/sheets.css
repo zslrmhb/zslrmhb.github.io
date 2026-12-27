@@ -38,20 +38,26 @@ body:has(dialog[open]) {
 	gap: 0 26px;
 }
 
+/* These stay together where the others leave no room for them */
+.actions > div {
+	display: flex;
+	gap: 26px;
+}
+
 /* One photograph, whole. The brush gets there first */
 .photo-sheet[open] {
 	display: grid;
-	grid-template-rows: minmax(0, 1fr) auto;
+	grid-template-rows: minmax(0, 1fr) auto auto;
 }
 .photo-sheet figure {
 	position: relative;
 	z-index: 4;
 	place-self: center;
-	width: min(100vw - 44px, (100svh - 150px) * var(--ratio));
+	width: min(100vw - 44px, (100svh - 226px) * var(--ratio));
 	aspect-ratio: var(--ratio);
 	touch-action: pan-y pinch-zoom;
 }
-.photo-sheet img {
+.photo-sheet figure img {
 	position: relative;
 	width: 100%;
 	height: 100%;

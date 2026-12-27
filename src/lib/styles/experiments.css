@@ -254,7 +254,7 @@ button.primary {
 }
 
 /* Visual echoes unfolds in the introduction of the album */
-.echoes {
+.echoes[open] {
 	flex: 1 1 100%;
 	min-width: 0;
 }
