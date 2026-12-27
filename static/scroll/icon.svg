@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+	<!-- A point on a line, the way the scroll begins -->
+	<rect width="64" height="64" rx="14" fill="#f7f7f4" />
+	<circle cx="25" cy="30" r="10.5" fill="#f4c51d" />
+	<path
+		d="M7 43.4c8.6-1.7 16.4.7 25.2.3 9.4-.4 16.6 1.5 24.8-.9"
+		fill="none"
+		stroke="#28323a"
+		stroke-width="4.2"
+		stroke-linecap="round"
+	/>
+</svg>

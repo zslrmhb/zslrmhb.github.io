@@ -40,6 +40,10 @@ All of them are open fonts, cut down to what the site uses and served from `stat
 - Long Cang is only for 缪鸿彬, because the pen has no 缪 and no 鸿.
 - Spectral is for longer text. It was cut from the files at [google/fonts](https://github.com/google/fonts/tree/main/ofl/spectral) with `pyftsubset`, for Latin letters.
 
+### Tab icon and share picture
+
+The browser tab shows `static/scroll/icon.svg` (with two PNG copies for browsers that need them). When someone shares the link, chats and social sites show `static/scroll/share.jpg`, 1200 × 630.
+
 ## Where the design lives
 
 - `src/lib/components/scroll`: the handscroll, the album, and the sheets that open over them;
