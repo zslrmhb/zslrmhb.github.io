@@ -27,9 +27,9 @@ export const WORDS = {
 		source: 'The Analects'
 	},
 	school: {
-		text: '負笈從師',
+		text: '負笈追師',
 		meaning: 'Books on your back, off to follow a teacher.',
-		source: 'An old saying'
+		source: 'Xie Cheng, History of Later Han'
 	},
 	photographs: { text: '觀物', meaning: 'Looking at things.' },
 	boat: {
