@@ -46,7 +46,7 @@ export class Line {
 		for (let x = from + 60; x < to - 30; x += 60) path.push(x, this.y + noise(x * 0.006) * 1.6);
 		path.push(to, this.y);
 		// The longer it runs, the less ink is left in the brush
-		const dry = clamp((to - from) / 900, 0.1, 0.75);
+		const dry = clamp((to - from) / 500, 0.1, 0.75);
 		this.add(path, from, to, { width: 1.35, taper: false, jitter: 0.7, dry });
 	}
 }
