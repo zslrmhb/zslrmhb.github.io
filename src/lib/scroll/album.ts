@@ -28,6 +28,12 @@ export const largePhoto = (id: string) => `/scroll/photos/${id}.webp`;
 export const describe = (photo: AlbumPhoto) =>
 	photo.alt || `Photograph from ${formatMonth(photo.date)}`;
 
+/** The photo `by` places along. Found by its id, because Svelte hands state back as a copy. */
+export function beside(photos: AlbumPhoto[], { id }: AlbumPhoto, by: number) {
+	const at = photos.findIndex((photo) => photo.id === id);
+	return photos[(at + by + photos.length) % photos.length];
+}
+
 /**
  * Photos by season, newest first. Names, verses and drawings are dealt out from the oldest season
  * up, so a new season never changes the ones before it.

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { tick } from 'svelte';
-	import { describe, largePhoto, type AlbumPhoto } from '$lib/scroll/album';
+	import { beside, describe, largePhoto, type AlbumPhoto } from '$lib/scroll/album';
 	import { formatMonth } from '$lib/scroll/dates';
 	import { findPhoto, PHOTOS } from '$lib/scroll/photos';
 	import PhotoLines from './PhotoLines.svelte';
@@ -20,15 +20,13 @@
 		await tick();
 		sheet.open();
 	}
-	const beside = (current: AlbumPhoto, by: number) =>
-		PHOTOS[(PHOTOS.indexOf(current) + by + PHOTOS.length) % PHOTOS.length];
 	function turn(by: number) {
-		if (photo) photo = beside(photo, by);
+		if (photo) photo = beside(PHOTOS, photo, by);
 	}
 	/** Once a photograph is here, the ones on either side of it are fetched. */
 	function arrived(current: AlbumPhoto) {
 		loaded = current.id;
-		for (const by of [1, -1]) new Image().src = largePhoto(beside(current, by).id);
+		for (const by of [1, -1]) new Image().src = largePhoto(beside(PHOTOS, current, by).id);
 	}
 </script>
 

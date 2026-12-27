@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { readingLine } from '../src/lib/blog/toc.ts';
-import { groupSeasons, layRows, seasonMenu } from '../src/lib/scroll/album.ts';
+import { beside, groupSeasons, layRows, seasonMenu } from '../src/lib/scroll/album.ts';
 import { endOf, formatMonth, formatSpan, seasonOf, yearOf } from '../src/lib/scroll/dates.ts';
 import { DOODLES, figure } from '../src/lib/scroll/doodles.ts';
 import { NAME, QUOTE, SEASONS, WORDS } from '../src/lib/scroll/words.ts';
@@ -73,6 +73,13 @@ test('lays out every photo, folds long seasons and leaves none alone on the last
 	assert.equal(layRows(many(60, '2026-10-01'), place).hidden, 36);
 	assert.equal(layRows(many(60, '2026-10-01'), { ...place, open: true }).hidden, 0);
 	assert.equal(layRows(many(9, '2020-10-01'), { ...place, index: 12, seasons: 20 }).hidden, 6);
+});
+
+test('previous and next lead to the photographs on either side, also from a copy', () => {
+	const photos = many(5, '2026-10-01');
+	const from = (at, by) => photos.indexOf(beside(photos, { ...photos[at] }, by));
+	assert.deepEqual([from(2, 1), from(2, -1)], [3, 1]);
+	assert.deepEqual([from(4, 1), from(0, -1)], [0, 4]);
 });
 
 test('a title without a drawing always makes the same one, on the line', () => {
