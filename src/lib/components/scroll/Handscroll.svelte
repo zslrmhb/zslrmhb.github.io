@@ -52,6 +52,7 @@
 			beyond: BEYOND,
 			still: matchMedia('(prefers-reduced-motion: reduce)').matches,
 			onpress: () => (pressed = true),
+			onplace: (id) => (header.at = id),
 			onthrough: (through) => (header.through = through)
 		});
 		registerRoll(roll);

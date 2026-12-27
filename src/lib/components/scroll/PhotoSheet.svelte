@@ -20,10 +20,15 @@
 		await tick();
 		sheet.open();
 	}
+	const beside = (current: AlbumPhoto, by: number) =>
+		PHOTOS[(PHOTOS.indexOf(current) + by + PHOTOS.length) % PHOTOS.length];
 	function turn(by: number) {
-		if (!photo) return;
-		const next = PHOTOS.indexOf(photo) + by;
-		photo = PHOTOS[(next + PHOTOS.length) % PHOTOS.length];
+		if (photo) photo = beside(photo, by);
+	}
+	/** Once a photograph is here, the ones on either side of it are fetched. */
+	function arrived(current: AlbumPhoto) {
+		loaded = current.id;
+		for (const by of [1, -1]) new Image().src = largePhoto(beside(current, by).id);
 	}
 </script>
 
@@ -31,6 +36,7 @@
 	bind:this={sheet}
 	label="Photograph"
 	class="photo-sheet"
+	light
 	onclose={() => (photo = undefined)}
 	onkeydown={(event) => {
 		if (event.key === 'ArrowRight') turn(1);
@@ -38,6 +44,7 @@
 	}}
 >
 	{#if photo}
+		{@const current = photo}
 		{@const { id, ratio, post } = photo}
 		<figure
 			tabindex="-1"
@@ -54,7 +61,7 @@
 		>
 			{#key id}
 				<PhotoLines {id} />
-				<img src={largePhoto(id)} alt={describe(photo)} onload={() => (loaded = id)} />
+				<img src={largePhoto(id)} alt={describe(photo)} onload={() => arrived(current)} />
 			{/key}
 		</figure>
 		<div class="actions">
@@ -64,9 +71,10 @@
 				<button
 					type="button"
 					class="text-link"
-					onclick={() => {
-						sheet.close();
-						onechoes(id);
+					onclick={async () => {
+						const from = id;
+						await sheet.close();
+						onechoes(from);
 					}}>Find visual echoes</button
 				>
 			{/if}

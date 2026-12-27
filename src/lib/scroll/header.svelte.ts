@@ -2,6 +2,8 @@ import type { Roll } from './roll';
 
 /** What the menu at the top right needs to know from the page under it. */
 export const header = $state({
+	/** The part of the scroll that the reader has come to; empty on the water. */
+	at: '',
 	/** On the way through the skylight the menu steps aside. */
 	through: false,
 	/** Over the album it stands on a patch of paper, */
@@ -14,6 +16,7 @@ let roll: Roll | null = null;
 
 export function registerRoll(current: Roll | null) {
 	roll = current;
+	header.at = '';
 	header.through = false;
 }
 

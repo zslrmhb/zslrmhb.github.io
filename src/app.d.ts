@@ -5,7 +5,10 @@ declare global {
 		// interface Error {}
 		// interface Locals {}
 		// interface PageData {}
-		// interface PageState {}
+		interface PageState {
+			/** The sheets lying open on the page, the top one last. */
+			sheets?: string[];
+		}
 		// interface Platform {}
 	}
 }
