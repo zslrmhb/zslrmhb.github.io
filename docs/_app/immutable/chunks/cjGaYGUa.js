@@ -1,1 +1,0 @@
-import{I as c,G as o,H as l,J as b,K as v,L as g,M as p,N as y,O as _,Q as m}from"./Co5vQ9Rm.js";function N(d,f,h=!1){var n;o&&(n=m,l());var s=new y(d),u=h?b:0;function t(a,r){if(o){var e=v(n);if(a!==parseInt(e.substring(1))){var i=g();p(i),s.anchor=i,_(!1),s.ensure(a,r),_(!0);return}}s.ensure(a,r)}c(()=>{var a=!1;f((r,e=0)=>{a=!0,t(e,r)}),a||t(-1,null)},u)}export{N as i};
