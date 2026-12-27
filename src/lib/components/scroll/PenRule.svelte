@@ -16,8 +16,6 @@
 
 <div class="pen-rule" aria-hidden="true" bind:this={element}>
 	{#if width}
-		<svg class="pen-lines" viewBox="0 0 {width} 20">
-			<path pathLength="1400" d={ruleAcross(width, turn)} />
-		</svg>
+		<svg class="brush-lines" viewBox="0 0 {width} 20"><path d={ruleAcross(width, turn)} /></svg>
 	{/if}
 </div>

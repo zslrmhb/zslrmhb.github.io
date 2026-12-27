@@ -38,7 +38,7 @@ body:has(dialog[open]) {
 	gap: 0 26px;
 }
 
-/* One photograph, whole. The pen gets there first */
+/* One photograph, whole. The brush gets there first */
 .photo-sheet[open] {
 	display: grid;
 	grid-template-rows: minmax(0, 1fr) auto;

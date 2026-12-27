@@ -78,7 +78,7 @@
 							/>
 						{/if}
 						{#if ratio && frame.width}
-							<svg class="pen-lines" viewBox="0 0 {frame.width} {frame.height}" aria-hidden="true"
+							<svg class="brush-lines" viewBox="0 0 {frame.width} {frame.height}" aria-hidden="true"
 								><path d={frameAround(frame.width, frame.height)} /></svg
 							>
 						{/if}

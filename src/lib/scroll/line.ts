@@ -1,4 +1,4 @@
-import { noise } from './math';
+import { clamp, noise } from './math';
 import { hand, type Path, type Stroke } from './pen';
 
 type HandOptions = Parameters<typeof hand>[1];
@@ -42,10 +42,12 @@ export class Line {
 	/** A quiet stretch: level, with a breath in it. */
 	flat(from: number, to: number) {
 		if (to - from < 6) return;
-		const path: Path = [];
-		for (let x = from; x < to; x += 60) path.push(x, this.y + noise(x * 0.006) * 1.6);
+		const path: Path = [from, this.y];
+		for (let x = from + 60; x < to - 30; x += 60) path.push(x, this.y + noise(x * 0.006) * 1.6);
 		path.push(to, this.y);
-		this.add(path, from, to, { taper: false, jitter: 0.7 });
+		// The longer it runs, the less ink is left in the brush
+		const dry = clamp((to - from) / 500, 0.1, 0.75);
+		this.add(path, from, to, { width: 1.35, taper: false, jitter: 0.7, dry });
 	}
 }
 

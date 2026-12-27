@@ -4,10 +4,10 @@
 	import { page } from '$app/state';
 	import { isTerminalHeading, numberHeadings, readingLine, type TocHeading } from '$lib/blog/toc';
 	import { noise } from '$lib/scroll/math';
-	import { trail } from '$lib/scroll/pen';
+	import { hand, outline } from '$lib/scroll/pen';
 
 	/**
-	 * The contents of a note, made from its own headings. On wide screens one short pen mark for each
+	 * The contents of a note, made from its own headings. On wide screens one short brush mark for each
 	 * heading floats at the left and opens into the list; on small ones it is a line that unfolds.
 	 */
 	let { title = 'This note' }: { title?: string } = $props();
@@ -27,14 +27,16 @@
 	let dot = $state(0);
 
 	const mark = (index: number) =>
-		trail(
-			[
-				[1, 2 + noise(index * 1.7) * 0.7],
-				[15, 2 + noise(index * 2.3 + 5) * 0.9],
-				[29, 2 + noise(index * 1.1 + 9) * 0.7]
-			].flat(),
-			{ jitter: 0.35, step: 3 }
-		).d;
+		outline(
+			hand(
+				[
+					[1, 2 + noise(index * 1.7) * 0.7],
+					[15, 2 + noise(index * 2.3 + 5) * 0.9],
+					[29, 2 + noise(index * 1.1 + 9) * 0.7]
+				].flat(),
+				{ width: 0.95, jitter: 0.35, step: 3 }
+			)
+		);
 
 	function follow() {
 		if (!elements.length) return;

@@ -2,7 +2,7 @@ import { BIRD, doodleFor } from './doodles';
 import ridgeAndCutouts from './ink/things.json';
 import { Line, type Stop } from './line';
 import { clamp, ease, mix, random, noise, step, TAU } from './math';
-import { Drawing, hand, INK_RGB, ink, reseed, type Path, type Stroke } from './pen';
+import { dot, Drawing, hand, INK_RGB, ink, reseed, type Path, type Stroke } from './pen';
 import { findPhoto, penDrawing, strokesOf } from './photos';
 import {
 	bridgeStop,
@@ -70,6 +70,8 @@ export type RollOptions = {
 	/** The reader asked for less motion: everything is simply there. */
 	still: boolean;
 	onpress: () => void;
+	/** The reader has come to another part of the scroll; empty means the water. */
+	onplace: (id: string) => void;
 	/** The skylight has filled the window, or the scroll is back. */
 	onthrough: (through: boolean) => void;
 };
@@ -100,8 +102,8 @@ function context2d(canvas: HTMLCanvasElement) {
 
 /**
  * The sideways scroll: a boat (a point), its wake (a line) and a skylight (a plane). Scrolling down
- * the page moves the paper past the window while the pen runs ahead; at the end the skylight opens
- * and leads into the album.
+ * the page, or pulling the paper sideways, moves it past the window while the pen runs ahead; at the
+ * end the skylight opens and leads into the album.
  *
  * `root` holds the markup of Handscroll.svelte. Everything is laid out from the size of its parts,
  * so lists and photographs can grow without anything here changing.
@@ -125,6 +127,7 @@ export function mountRoll(root: HTMLElement, options: RollOptions) {
 	const gateButton = get<HTMLButtonElement>('.gate');
 	const hills = get('.hills');
 	const bridge = get('.bridge');
+	const sections = all('section[id]');
 	const last = get('.last');
 	const far = {
 		photo: get<HTMLImageElement>('.far .photo'),
@@ -150,6 +153,9 @@ export function mountRoll(root: HTMLElement, options: RollOptions) {
 	let clock = 0;
 	let started = false;
 	let through = false;
+	let place = '';
+	/** How fast the paper still runs after a finger has let go, in pixels a second. */
+	let glide = 0;
 	let painted = '';
 	let birds: Bird[] = [];
 	let rings: Ring[] = [];
@@ -240,7 +246,7 @@ export function mountRoll(root: HTMLElement, options: RollOptions) {
 		scene.drawing = new Drawing(
 			context,
 			scaled(plan.strokes, scale / 1000).map((path) =>
-				hand(path, { width: 1.15, jitter: 0.5, step: 4 })
+				hand(path, { width: 0.95, jitter: 0.5, step: 4 })
 			)
 		);
 		if (scene.since !== undefined) scene.drawing.to(1);
@@ -264,7 +270,7 @@ export function mountRoll(root: HTMLElement, options: RollOptions) {
 		thing.drawing = new Drawing(
 			context,
 			scaled(INK[thing.name] ?? [], wide / 1000).map((path) =>
-				hand(path, { width: 1.1, jitter: 0.35, step: 3 })
+				hand(path, { width: 0.6, jitter: 0.35, step: 3 })
 			)
 		);
 		if (thing.since !== undefined) thing.drawing.to(1);
@@ -326,7 +332,7 @@ export function mountRoll(root: HTMLElement, options: RollOptions) {
 		float.drawing = new Drawing(
 			context,
 			scaled(INK.boat, float.width / 1000).map((path) =>
-				hand(path, { width: 1.15, jitter: 0.35, step: 3 })
+				hand(path, { width: 0.5, jitter: 0.35, step: 3 })
 			)
 		);
 		if (started) {
@@ -343,7 +349,7 @@ export function mountRoll(root: HTMLElement, options: RollOptions) {
 	/** The far side: the same photograph twice, once drawn and once real, one exactly over the other. */
 	function layBeyond() {
 		beyond.rim = scaled(INK.sky, gate.radius / 1000).map((path) =>
-			hand(path, { width: 1.05, jitter: 0.3, step: 3 })
+			hand(path, { width: 0.8, jitter: 0.3, step: 3 })
 		);
 		beyond.rimPoints = beyond.rim.reduce((sum, stroke) => sum + stroke.count, 0);
 		far.sky.style.width = `${2 * gate.radius * SKYLIGHT_HALF_WIDTH}px`;
@@ -367,7 +373,7 @@ export function mountRoll(root: HTMLElement, options: RollOptions) {
 			beyond.drawing = new Drawing(
 				context,
 				scaled(paths, beyond.width / 1000).map((path) =>
-					hand(path, { width: 1.5, jitter: 0.5, step: 7 })
+					hand(path, { width: 1.2, jitter: 0.5, step: 7 })
 				)
 			);
 			painted = '';
@@ -427,6 +433,13 @@ export function mountRoll(root: HTMLElement, options: RollOptions) {
 	}
 
 	// ---- One frame
+
+	/** The last section whose words have come past the middle of the window. */
+	function placeNow() {
+		let id = '';
+		for (const section of sections) if (section.offsetLeft < position + width / 2) id = section.id;
+		return id;
+	}
 
 	/** Which part of the page's scroll belongs to the paper, and how far through the skylight we are. */
 	const scrolled = () => -root.getBoundingClientRect().top;
@@ -582,10 +595,7 @@ export function mountRoll(root: HTMLElement, options: RollOptions) {
 		for (const part of line.parts) {
 			if (part.kind === 'dot') {
 				if (part.x + part.radius < from || part.x - part.radius > to || part.from > tip) continue;
-				paper.fillStyle = `rgba(${INK_RGB},${alpha})`;
-				paper.beginPath();
-				paper.arc(part.x, part.y, part.radius, 0, 7);
-				paper.fill();
+				dot(paper, part.x, part.y, part.radius, alpha);
 				continue;
 			}
 			const { stroke } = part;
@@ -624,7 +634,7 @@ export function mountRoll(root: HTMLElement, options: RollOptions) {
 		const y = float.y + float.width * 0.008 + bob;
 		const wake = hand(
 			smooth([x, y], [mix(x, width, 0.45), y + 2], [mix(x, width, 0.55), line.y], [width, line.y]),
-			{ jitter: 0.7 }
+			{ width: 2.4, end: 1.35, jitter: 0.7, taper: false, dry: 0.7 }
 		);
 		const share = clamp((tip - float.x) / (width - float.x));
 		ink(paper, wake, 0, Math.ceil(share * wake.count), alpha);
@@ -658,12 +668,7 @@ export function mountRoll(root: HTMLElement, options: RollOptions) {
 		paper.rotate(-bird.height * 0.12 * (bird.mirrored ? -1 : 1));
 		for (const stroke of bird.strokes)
 			ink(paper, stroke, 0, Math.ceil(share * stroke.count), alpha);
-		if (share > 0.9) {
-			paper.fillStyle = `rgba(${INK_RGB},${alpha})`;
-			paper.beginPath();
-			paper.arc(bird.eye[0], bird.eye[1], 1.15, 0, 7);
-			paper.fill();
-		}
+		if (share > 0.9) dot(paper, bird.eye[0], bird.eye[1], 1.15, alpha);
 		paper.restore();
 	}
 
@@ -675,6 +680,10 @@ export function mountRoll(root: HTMLElement, options: RollOptions) {
 		before = now;
 		if (document.hidden) return;
 		clock += dt;
+		if (glide) {
+			push(glide * dt);
+			glide = Math.abs(glide) < 30 ? 0 : glide * Math.exp(-dt * 2.6);
+		}
 		const top = scrolled();
 		if (top > length + height + passage) return;
 
@@ -682,6 +691,8 @@ export function mountRoll(root: HTMLElement, options: RollOptions) {
 		position += (target - position) * (still ? 1 : 1 - Math.exp(-dt * 8));
 		if (Math.abs(target - position) < 0.2) position = target;
 		const passed = clamp((top - length) / (passage * 0.82));
+		const id = placeNow();
+		if (id !== place) options.onplace((place = id));
 
 		const bob = moveBoat(dt);
 		movePen(dt);
@@ -726,6 +737,77 @@ export function mountRoll(root: HTMLElement, options: RollOptions) {
 
 	const behavior = (): ScrollBehavior => (still ? 'auto' : 'smooth');
 	const pageTop = () => root.getBoundingClientRect().top + scrollY;
+
+	// The page scrolls down and the paper moves sideways, a pixel for a pixel. A hand that moves
+	// sideways therefore scrolls the page, too, and nobody has to know which way is right.
+	const push = (by: number) => scrollBy({ top: by, behavior: 'instant' });
+
+	view.addEventListener(
+		'wheel',
+		(event) => {
+			glide = 0;
+			const { deltaX, deltaY, deltaMode, ctrlKey } = event;
+			if (ctrlKey || Math.abs(deltaX) <= Math.abs(deltaY)) return;
+			// On the water a push to the left is the browser's: on many computers it means Back
+			if (deltaX < 0 && scrolled() <= 0) return;
+			event.preventDefault();
+			push(deltaX * [1, 20, width][deltaMode]);
+		},
+		{ passive: false, signal }
+	);
+
+	let finger: { id: number; x: number; time: number; speed: number; pulling: boolean } | null =
+		null;
+	view.addEventListener(
+		'pointerdown',
+		({ pointerType, isPrimary, pointerId, clientX, timeStamp }) => {
+			glide = 0;
+			finger =
+				pointerType === 'touch' && isPrimary
+					? { id: pointerId, x: clientX, time: timeStamp, speed: 0, pulling: false }
+					: null;
+		},
+		{ signal }
+	);
+	view.addEventListener(
+		'pointermove',
+		({ pointerId, clientX, timeStamp }) => {
+			if (finger?.id !== pointerId) return;
+			const by = finger.x - clientX;
+			if (!finger.pulling && Math.abs(by) < 6) return;
+			const speed = (by / Math.max(4, timeStamp - finger.time)) * 1000;
+			finger.speed = finger.pulling ? mix(finger.speed, speed, 0.5) : speed;
+			finger.pulling = true;
+			finger.x = clientX;
+			finger.time = timeStamp;
+			push(by);
+		},
+		{ signal }
+	);
+	view.addEventListener(
+		'pointerup',
+		({ timeStamp }) => {
+			if (finger?.pulling && timeStamp - finger.time < 90 && !still) glide = finger.speed;
+			finger = null;
+		},
+		{ signal }
+	);
+	// The finger went up or down after all, and the browser took over
+	view.addEventListener('pointercancel', () => (finger = null), { signal });
+
+	addEventListener(
+		'keydown',
+		(event) => {
+			const way = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+			if (!way || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+			if ((event.target as Element).closest('dialog, input, textarea, select')) return;
+			const top = scrolled();
+			if (top < 0 || top > length + passage) return;
+			event.preventDefault();
+			push(way * 90);
+		},
+		{ signal }
+	);
 
 	shore.addEventListener(
 		'click',
@@ -792,6 +874,7 @@ export function mountRoll(root: HTMLElement, options: RollOptions) {
 			const section = roll.querySelector<HTMLElement>(`#${CSS.escape(id)}`);
 			if (!section) return false;
 			const lead = width * (isPhone() ? 0.26 : 0.16);
+			glide = 0;
 			scrollTo({
 				top: pageTop() + clamp(section.offsetLeft - lead, 0, length),
 				behavior: instantly ? 'instant' : behavior()

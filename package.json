@@ -10,7 +10,7 @@
 		"prepare": "svelte-kit sync || echo ''",
 		"photos:fetch": "node scripts/fetch-instagram.mjs && npm run photos:draw",
 		"photos:draw": "node scripts/draw-photos.mjs",
-		"font:pen": "python3 scripts/build-pen-font.py",
+		"font:brush": "python3 scripts/build-brush-font.py",
 		"photos:optimize": "node scripts/optimize-photos.mjs",
 		"world:features": "python3 scripts/world/build_features.py",
 		"world:check": "python3 scripts/world/build_features.py --check",

@@ -30,12 +30,24 @@ The drawing step needs `cwebp` and `dwebp` (`brew install webp`) and Node 22.18 
 
 ### Chinese lines
 
-The classical lines, their English and the season names are in `src/lib/scroll/words.ts`. Seasons get their names from the oldest one up, so a new season never renames an old one. The pen font holds only the characters used there. After adding new ones, run `npm run font:pen -- <font.ttf>`; `scripts/build-pen-font.py` says where to get the font. A test fails if a character is missing.
+The name, the classical lines, their English and the season names are in `src/lib/scroll/words.ts`. Seasons get their names from the oldest one up, so a new season never renames an old one. The brush font holds only the characters used there. After adding new ones, run `npm run font:brush`; `scripts/build-brush-font.py` says which fonts to download first. A test fails if a character is missing.
+
+### Typefaces
+
+All of them are open fonts, cut down to what the site uses and served from `static/scroll/font`, so that no page waits for another server. Their licences lie beside them.
+
+- Scroll Brush writes the Chinese. It is the brush writing of Aoyagi Kouzan (青柳衡山), from the open font Bakudai, with brackets that lie down where the words run down.
+- Scroll Letters writes the English titles, labels and notes in the margin. These are the Latin letters of the same font, upright and separate like Chinese regular script (楷書), with their weight and spacing evened out.
+- Spectral is for longer text. The first two are made by `npm run font:brush`; this one was cut from the files at [google/fonts](https://github.com/google/fonts/tree/main/ofl/spectral) with `pyftsubset`, for Latin letters.
+
+### Tab icon and share picture
+
+The browser tab shows `static/scroll/icon.svg` (with two PNG copies for browsers that need them). When someone shares the link, chats and social sites show `static/scroll/share.jpg`, 1200 × 630.
 
 ## Where the design lives
 
 - `src/lib/components/scroll`: the handscroll, the album, and the sheets that open over them;
-- `src/lib/scroll`: the pen (`pen.ts`), the moving paper (`roll.ts`), the line beside the album (`margin.ts`), the drawing program (`trace.js`) and small drawings (`doodles.ts`);
+- `src/lib/scroll`: the brush (`pen.ts`), the moving paper (`roll.ts`), the line beside the album (`margin.ts`), the drawing program (`trace.js`) and small drawings (`doodles.ts`);
 - `src/lib/styles`: one stylesheet for each part. Colours and typefaces are at the top of `base.css`.
 
 `DESIGN.md` describes the choices behind it.

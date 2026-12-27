@@ -1,11 +1,15 @@
 import { SEASON_DOODLES, type Doodle, type SeasonDoodle } from './doodles';
 import { clamp, noise } from './math';
-import { trail, type Path } from './pen';
+import { hand, outline, outlineDot, type Path, type Stroke } from './pen';
 
 /** The line through one section of the album, and how to turn a height on the page into a length of it. */
 type Part = {
 	svg: SVGSVGElement;
-	path: SVGPathElement;
+	stroke: Stroke;
+	/** The line in short pieces, so that only the last one changes while it is being drawn. */
+	pieces: SVGPathElement[];
+	/** How far along the line each of its points is. */
+	along: number[];
 	/** Where the section begins on the page, and how tall it is. */
 	top: number;
 	height: number;
@@ -18,8 +22,11 @@ type Part = {
 	crossTo: number;
 	/** The last section, where the line ends at the boat. */
 	ends: boolean;
+	/** How many of its points are on the page. */
 	drawn: number;
 };
+/** Points in one piece of the line. */
+const PIECE = 24;
 
 export type MarginOptions = {
 	/** The drawing for each season, in the order they stand on the page. */
@@ -114,50 +121,47 @@ export function mountMargin(root: HTMLElement, { doodles, still }: MarginOptions
 			}
 
 			const svg = section.querySelector<SVGSVGElement>(':scope > .margin-line');
-			const main = svg?.querySelector<SVGPathElement>('.main');
-			if (!svg || !main) return;
-			const { d, stroke } = trail(path);
-			main.setAttribute('d', d);
-			svg
-				.querySelector('.extra')
-				?.setAttribute('d', extra.map((p) => trail(p, { jitter: 0.6, step: 4 }).d).join(''));
-			svg.querySelector('.dots')?.replaceChildren(
-				...dots.map(([x, y]) => {
-					const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-					circle.setAttribute('cx', x.toFixed(1));
-					circle.setAttribute('cy', y.toFixed(1));
-					circle.setAttribute('r', '2.6');
-					return circle;
-				})
+			if (!svg) return;
+			const stroke = hand(path, { width: 1.35, jitter: 0.8, step: 7, taper: false, dry: 0.5 });
+			const pieces = Array.from({ length: Math.ceil(stroke.count / PIECE) }, () =>
+				document.createElementNS('http://www.w3.org/2000/svg', 'path')
+			);
+			svg.querySelector('.main')?.replaceChildren(...pieces);
+			svg.querySelector('.extra')?.setAttribute(
+				'd',
+				extra
+					.map((p) => outline(hand(p, { width: 1.15, jitter: 0.6, step: 4 })))
+					.concat(dots.map(([x, y]) => outlineDot(x, y, 2.6)))
+					.join('')
 			);
 
 			// Where along the line the crossing begins and ends
-			const length = main.getTotalLength();
 			const along = [0];
 			for (let i = 1; i < stroke.count; i++)
 				along.push(
 					along[i - 1] + Math.hypot(stroke.x[i] - stroke.x[i - 1], stroke.y[i] - stroke.y[i - 1])
 				);
-			const stretch = length / (along.at(-1) || 1);
+			const length = along.at(-1) ?? 0;
 			let start = 0;
 			let end = stroke.count - 1;
 			if (crossing) {
 				while (start < end && stroke.y[start] < crossing - 16) start++;
 				while (end > 0 && stroke.y[end] > crossing + 16) end--;
 			}
-			main.style.strokeDasharray = `${length} ${length + 9}`;
 			parts.push({
 				svg,
-				path: main,
+				stroke,
+				pieces,
+				along,
 				top: section.offsetTop,
 				height,
 				before,
 				length,
 				crossing,
-				crossFrom: crossing ? along[start] * stretch : 0,
-				crossTo: crossing ? along[end] * stretch : 0,
+				crossFrom: crossing ? along[start] : 0,
+				crossTo: crossing ? along[end] : 0,
 				ends: isShore,
-				drawn: -1
+				drawn: 0
 			});
 			before += length;
 		});
@@ -193,11 +197,14 @@ export function mountMargin(root: HTMLElement, { doodles, still }: MarginOptions
 			tip = still ? goal : Math.min(goal, tip + pace);
 		}
 		for (const part of parts) {
-			const drawn = clamp(tip - part.before, 0, part.length);
-			if (drawn === part.drawn) continue;
-			part.drawn = drawn;
-			part.path.style.strokeDashoffset = String(part.length - drawn);
-			if (part.crossing && drawn >= part.crossTo - 60) part.svg.classList.add('on');
+			const { stroke, pieces, along, before, drawn: from } = part;
+			let to = from;
+			while (to < stroke.count && along[to] <= tip - before) to++;
+			if (to === from) continue;
+			part.drawn = to;
+			for (let i = Math.max(0, Math.floor((from - 1) / PIECE)); i * PIECE < to; i++)
+				pieces[i].setAttribute('d', outline(stroke, i * PIECE, Math.min(to, (i + 1) * PIECE)));
+			if (part.crossing && tip - before >= part.crossTo - 60) part.svg.classList.add('on');
 		}
 	}
 

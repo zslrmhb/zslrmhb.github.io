@@ -7,8 +7,10 @@
 		$props();
 	let element: HTMLElement;
 	let seen = $state(false);
+	let loaded = $state(false);
+	let revealed = $state(false);
 
-	// The pen starts when the photograph comes into view, and the photograph follows
+	// The brush starts when the photograph comes into view, and the photograph follows
 	onMount(() => {
 		const observer = new IntersectionObserver(
 			([entry]) => {
@@ -33,6 +35,12 @@
 	onclick={onopen}
 	bind:this={element}
 >
-	{#if seen}<PhotoLines id={photo.id} beyond />{/if}
-	<img src={smallPhoto(photo)} alt={describe(photo)} loading="lazy" />
+	{#if seen}<PhotoLines id={photo.id} beyond covered={loaded && revealed} />{/if}
+	<img
+		src={smallPhoto(photo)}
+		alt={describe(photo)}
+		loading="lazy"
+		onload={() => (loaded = true)}
+		ontransitionend={() => (revealed = true)}
+	/>
 </button>
