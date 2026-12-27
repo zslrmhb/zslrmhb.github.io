@@ -30,6 +30,9 @@
 	margin: 56px 0 14px;
 	font: 400 30px/1.25 var(--hand);
 }
+.note-body strong {
+	font-weight: 500;
+}
 .note-body h3 {
 	margin: 36px 0 12px;
 	font: 400 23px/1.25 var(--hand);

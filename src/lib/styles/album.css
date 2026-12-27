@@ -80,9 +80,11 @@
 }
 .season-name .saying > button {
 	padding-bottom: 0;
+}
+.season-name .saying .line {
 	letter-spacing: 0;
 }
-.season-name .saying > button::after {
+.season-name .saying .line::after {
 	margin-block-start: 0;
 }
 .album .verse {

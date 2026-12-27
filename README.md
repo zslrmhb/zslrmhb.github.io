@@ -32,6 +32,14 @@ The drawing step needs `cwebp` and `dwebp` (`brew install webp`) and Node 22.18 
 
 The classical lines, their English and the season names are in `src/lib/scroll/words.ts`. Seasons get their names from the oldest one up, so a new season never renames an old one. The pen font holds only the characters used there. After adding new ones, run `npm run font:pen -- <font.ttf>`; `scripts/build-pen-font.py` says where to get the font. A test fails if a character is missing.
 
+### Typefaces
+
+All of them are open fonts, cut down to what the site uses and served from `static/scroll/font`, so that no page waits for another server. Their licences lie beside them.
+
+- Scroll Pen and Scroll Hand are the Chinese and the letters of one handwriting font, Chenyuluoyan. `npm run font:pen` makes both. It leaves out the font’s own hinting, which is faulty: browsers that run it draw no characters at all.
+- Long Cang is only for 缪鸿彬, because the pen has no 缪 and no 鸿.
+- Spectral is for longer text. It was cut from the files at [google/fonts](https://github.com/google/fonts/tree/main/ofl/spectral) with `pyftsubset`, for Latin letters.
+
 ## Where the design lives
 
 - `src/lib/components/scroll`: the handscroll, the album, and the sheets that open over them;

@@ -1,8 +1,41 @@
-/* Paper, ink and the two hands. Everything on the site is drawn from these. */
+/* Paper, ink and one pen. Everything on the site is drawn from these. */
+
+/* The pen writes both languages: the Chinese lines, and every title, label and note in the margin.
+   All are subsets of open fonts, with their licences beside them. README says how they were made. */
 @font-face {
-	/* Pen handwriting for the classical lines: a subset of an open font, licence in OFL.txt beside it */
 	font-family: 'Scroll Pen';
 	src: url('/scroll/font/scroll-pen.woff2') format('woff2');
+	font-display: swap;
+}
+@font-face {
+	font-family: 'Scroll Hand';
+	src: url('/scroll/font/scroll-hand.woff2') format('woff2');
+	font-display: swap;
+}
+/* Only for 缪鸿彬: the pen has no 缪 and no 鸿 */
+@font-face {
+	font-family: 'Long Cang';
+	src: url('/scroll/font/long-cang-name.woff2') format('woff2');
+	font-display: swap;
+}
+/* Longer text */
+@font-face {
+	font-family: Spectral;
+	src: url('/scroll/font/spectral-light.woff2') format('woff2');
+	font-weight: 300;
+	font-display: swap;
+}
+@font-face {
+	font-family: Spectral;
+	src: url('/scroll/font/spectral-light-italic.woff2') format('woff2');
+	font-style: italic;
+	font-weight: 300;
+	font-display: swap;
+}
+@font-face {
+	font-family: Spectral;
+	src: url('/scroll/font/spectral-medium.woff2') format('woff2');
+	font-weight: 500;
 	font-display: swap;
 }
 /* A percentage that can be animated: how far a photograph has come up through its drawing */
@@ -15,9 +48,9 @@
 	color-scheme: light;
 	--ink: #28323a;
 	--paper: #f7f7f4;
-	--hand: 'Waiting for the Sunrise', 'Long Cang', cursive;
-	--brush: 'Long Cang', 'Kaiti SC', KaiTi, cursive;
+	--hand: 'Scroll Hand', 'Scroll Pen', 'Kaiti SC', KaiTi, cursive;
 	--pen: 'Scroll Pen', 'Iansui', 'Kaiti TC', 'Kaiti SC', KaiTi, serif;
+	--name: 'Long Cang', 'Kaiti SC', KaiTi, cursive;
 	--body: Spectral, 'Songti SC', serif;
 	/* Used by visual echoes and the interactive experiments */
 	--muted: #525b61;

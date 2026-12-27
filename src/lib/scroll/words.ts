@@ -2,11 +2,12 @@ import type { SeasonName } from './dates.ts';
 import type { SeasonDoodle } from './doodles.ts';
 
 /**
- * The Chinese on this site: classical lines, each with its English one tap away.
+ * The Chinese on this site: classical lines, each with its English one tap away. Every line has been
+ * checked against its source, and a verse belongs to the season it stands in.
  * The pen font holds only the characters used in this file. After adding new ones, run
  * `npm run font:pen` (see README).
  */
-export type Saying = { text: string; meaning: string; source?: string };
+export type Saying = { text: string; meaning: string; source?: string; by?: string };
 
 export const WORDS = {
 	about: { text: '觀己', meaning: 'Looking at oneself.' },
@@ -59,10 +60,13 @@ export const WORDS = {
 	}
 } satisfies Record<string, Saying>;
 
-/** The quote on the scroll, from Yi Yi. The English is a translation made for this site. */
-export const QUOTE = {
-	line: '我（们）只能看到前面，看不到后面，这样不是就有一半的事情看不到了吗？',
-	by: '《一一》·简洋洋',
+/**
+ * The quote on the scroll, from Yi Yi, in the characters the film is written in, a column for every
+ * phrase. The bracket is Hongbin's own. The English is a translation made for this site.
+ */
+export const QUOTE: Saying = {
+	text: '我（們）只能看到前面，\n看不到後面，\n這樣不是就有\n一半的事情\n看不到了嗎？',
+	by: '《一一》·簡洋洋',
 	meaning:
 		"We can only see what is in front, not what is behind. So doesn't that mean we miss half of everything?",
 	source: 'Yang-Yang in Yi Yi'
@@ -89,8 +93,8 @@ export const SEASONS: Record<SeasonName, SeasonStyle[]> = {
 		{
 			name: { text: '安寧', meaning: 'Winter: at rest.', source: 'Erya' },
 			verse: {
-				text: '相親相近水中鷗',
-				meaning: 'Close and easy together, the gulls on the water.',
+				text: '江浦寒鷗戲',
+				meaning: 'Winter gulls at play by the river’s edge.',
 				source: 'Du Fu'
 			},
 			doodle: 'gull'
@@ -114,11 +118,15 @@ export const SEASONS: Record<SeasonName, SeasonStyle[]> = {
 	],
 	summer: [
 		{
-			name: { text: '長嬴', meaning: 'Summer: everything grows and fills.', source: 'Erya' },
+			name: {
+				text: '九夏',
+				meaning: 'Summer, all ninety days of it.',
+				source: 'Tao Yuanming'
+			},
 			verse: {
-				text: '長河落日圓',
-				meaning: 'Over the long river, the setting sun is round.',
-				source: 'Wang Wei'
+				text: '我愛夏日長',
+				meaning: 'I love how long the summer day is.',
+				source: 'Emperor Wenzong of Tang'
 			},
 			doodle: 'sun'
 		},
@@ -137,7 +145,7 @@ export const SEASONS: Record<SeasonName, SeasonStyle[]> = {
 			name: {
 				text: '素秋',
 				meaning: 'Autumn, plain as undyed silk.',
-				source: 'An old name'
+				source: 'Emperor Yuan of Liang'
 			},
 			verse: {
 				text: '長風萬里送秋雁',
@@ -150,7 +158,7 @@ export const SEASONS: Record<SeasonName, SeasonStyle[]> = {
 			name: {
 				text: '素商',
 				meaning: 'Autumn: plain white, and one note of the old scale.',
-				source: 'An old name'
+				source: 'Emperor Yuan of Liang'
 			},
 			verse: {
 				text: '柿葉翻紅霜景秋',
@@ -163,7 +171,7 @@ export const SEASONS: Record<SeasonName, SeasonStyle[]> = {
 			name: { text: '白藏', meaning: 'Autumn: white, and stored away.', source: 'Erya' },
 			verse: {
 				text: '一葉落知天下秋',
-				meaning: 'One leaf falls, and all under heaven know it is autumn.',
+				meaning: 'One leaf falls, and you know it is autumn everywhere.',
 				source: 'Tang, unsigned'
 			},
 			doodle: 'leaf'

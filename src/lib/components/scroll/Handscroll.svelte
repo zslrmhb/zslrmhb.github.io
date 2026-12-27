@@ -15,9 +15,8 @@
 	import { header, registerRoll } from '$lib/scroll/header.svelte';
 	import { findPhoto } from '$lib/scroll/photos';
 	import { mountRoll, type Roll } from '$lib/scroll/roll';
-	import { WORDS } from '$lib/scroll/words';
+	import { QUOTE, WORDS } from '$lib/scroll/words';
 	import EntryList from './EntryList.svelte';
-	import Quote from './Quote.svelte';
 	import Saying from './Saying.svelte';
 
 	let {
@@ -140,8 +139,12 @@
 					<img src="/scroll/boat.webp" alt="A person in a yellow kayak" />
 					<canvas aria-hidden="true"></canvas>
 				</div>
-				<Saying saying={WORDS.boat} class="verse" />
-				<p class="hint">{pressed ? 'Scroll, and follow the line.' : 'Press the water.'}</p>
+				<Saying saying={WORDS.boat} class="verse" greeting />
+				<p class="hint">
+					{pressed
+						? 'Scroll, and follow the line.'
+						: 'Press the water, or scroll and follow the line.'}
+				</p>
 			</div>
 			{@render gap('max(8vw, 124px)')}
 
@@ -188,7 +191,7 @@
 				)}
 			</div>
 
-			<div class="under beside-film"><Quote /></div>
+			<div class="under beside-film"><Saying saying={QUOTE} class="quote" /></div>
 			{@render gap('max(9vw, 80px)')}
 			{@render scene(SCENES.film)}
 			<div class="gap" style:--space="max(58vw, calc(44svh + 230px))">

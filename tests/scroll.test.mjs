@@ -5,7 +5,7 @@ import { readingLine } from '../src/lib/blog/toc.ts';
 import { groupSeasons, layRows, seasonMenu } from '../src/lib/scroll/album.ts';
 import { endOf, formatMonth, formatSpan, seasonOf, yearOf } from '../src/lib/scroll/dates.ts';
 import { DOODLES, figure } from '../src/lib/scroll/doodles.ts';
-import { SEASONS, WORDS } from '../src/lib/scroll/words.ts';
+import { QUOTE, SEASONS, WORDS } from '../src/lib/scroll/words.ts';
 
 const photo = (id, date) => ({ id, alt: '', date, ratio: 1.5, trimmed: false, post: '' });
 const many = (count, date) => Array.from({ length: count }, (_, i) => photo(`${date}-${i}`, date));
@@ -89,11 +89,15 @@ test('the pen font has every character of the classical lines', async () => {
 	const characters = new Set((await readFile('static/scroll/font/characters.txt', 'utf8')).trim());
 	const sayings = [
 		...Object.values(WORDS),
+		QUOTE,
+		{ text: QUOTE.by },
 		...Object.values(SEASONS)
 			.flat()
 			.flatMap(({ name, verse }) => [name, verse])
 	];
-	const missing = sayings.flatMap(({ text }) => [...text]).filter((c) => !characters.has(c));
+	const missing = sayings
+		.flatMap(({ text }) => [...text.replaceAll('\n', '')])
+		.filter((c) => !characters.has(c));
 	assert.deepEqual(missing, []);
 });
 
