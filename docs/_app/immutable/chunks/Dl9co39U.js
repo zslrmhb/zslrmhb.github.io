@@ -1,0 +1,1 @@
+import{s as e,p as t}from"./Ts5jlB7e.js";const r={get data(){return t.data},get error(){return t.error},get route(){return t.route},get state(){return t.state},get status(){return t.status},get url(){return t.url}};e.updated.check;const s=r;export{s as p};
